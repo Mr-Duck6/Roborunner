@@ -6,10 +6,10 @@
 #include "ActorBaseRoad.h"
 #include "PawnPlayer.h"
 #include "ActorBaseObject.h"
+#include "RoadChanceDataAsset.h"
 #include "ActorGeneratorMap.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(GeneratorMapLog, Log, All);
-
 
 UCLASS()
 class MYPROJECT_API AActorGeneratorMap : public AActor
@@ -29,42 +29,44 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	void PlayerProgression();
 
+	FName ChoicedRoadName;
+
 	void SpawnRoad();
 	void DeleteRoad();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
-		TArray<TSubclassOf<AActorBaseRoad>> AllBPRoads;
+		TMap<FName,TSubclassOf<AActorBaseRoad>> AllBPRoads;
+
 	TSoftClassPtr<AActorBaseRoad> BaseRoad;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spawning")
 		TArray<AActorBaseRoad*> SpawnedRoad;
 
 	UPROPERTY(EditAnywhere, Category = "Map Generation")
 		int32 StartSpawnThreshold = 15;
 
-	//Limits
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
-	 int32 MaxSafeRoadInRow = 3;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
-	 int32 MaxDangerRoadInRow = 4;
-
 	AActorBaseRoad* GetRoadByID(int32 TargetID);
 	int32 NextRoadID;
 	int32 NextTriggerLocation = 15;
 	int32 CurrentPlayerLocation;
-
+	
 	//First road
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
 		TSubclassOf<AActorBaseRoad> FirstRoadBP;
 
+	//Pointer for Road chance DA
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		TObjectPtr<URoadChanceDataAsset> RoadChanceDAPtr;
+
 private:
-	int32 ChoiceRoadToSpawn();
-	int32 ChoicedRoad;
+	FName ChoiceRoadToSpawn();
+	FName ChoicedRoad;
 	const int32 InitialQuantityRoad = 30;
 	FVector SpawnRoadLocation;
 
-	//Counters
-	int32 SafeRoadCounter;
-	int32 DangerRoadCounter;
+	//Current chance
+	TMap<FName, int32> CurrentRoadChance;
+
 
 	//First road
 	int32 FirstRoadsCounter;

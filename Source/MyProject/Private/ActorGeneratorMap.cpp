@@ -1,38 +1,46 @@
 
 #include "ActorGeneratorMap.h"
 #include "ActorSafeRoad.h"
+#include "RoadChanceDataAsset.h"
 #include "Kismet/GameplayStatics.h"
 
 DEFINE_LOG_CATEGORY(GeneratorMapLog);
-
 
 AActorGeneratorMap::AActorGeneratorMap()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	//Counters
-	SafeRoadCounter = 0;
-	DangerRoadCounter = 0;
-
-	ChoicedRoad = 0;
 	SpawnRoadLocation = GetActorLocation();
 
 	NextRoadID = 0;
 
+	ChoicedRoadName = "SafeRoad";
 }
 
 void AActorGeneratorMap::BeginPlay()
 {
 	Super::BeginPlay();
+
+	//Start chance
+	if (!RoadChanceDAPtr)
+	{
+		UE_LOG(GeneratorMapLog, Display, TEXT("Road chance Data Asset not found or empty"));
+		return;
+	}
+
+	CurrentRoadChance.Empty();
+	for (const TPair<FName, FRoadSpawnChance> Pair: RoadChanceDAPtr->AllRoadChanceStruct)
+	{
+		CurrentRoadChance.Add(Pair.Key,Pair.Value.BasicSpawnChance);
+	}
 	
 	//Spawn first 30 roads
 	NextTriggerLocation = StartSpawnThreshold + 1; 
-
 	for (int32 i = 0; i < InitialQuantityRoad; i++)
 	{
 		SpawnRoad();
 	}
-	
+
 }
 
 void AActorGeneratorMap::Tick(float DeltaTime)
@@ -40,14 +48,14 @@ void AActorGeneratorMap::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	PlayerProgression();
-
 }
 
 
 void AActorGeneratorMap::SpawnRoad()
 {
-	UE_LOG(GeneratorMapLog, Display, TEXT("FUNCTION SpawnRoad called"));
+	UE_LOG(GeneratorMapLog, Display, TEXT("Function SpawnRoad called"));
 
+	//Check firsts road
 	if (FirstRoadsCounter < FirstRoads)
 	{
 		FirstRoadsCounter++;
@@ -59,9 +67,11 @@ void AActorGeneratorMap::SpawnRoad()
 
 	ChoiceRoadToSpawn();
 
-	if (AllBPRoads.IsValidIndex(ChoicedRoad))
+	TSubclassOf<AActorBaseRoad> SelectedClass;
+	if (TSubclassOf<AActorBaseRoad>* FoundKey = AllBPRoads.Find(ChoicedRoadName))
 	{
-		TSubclassOf<AActorBaseRoad> SelectedClass = AllBPRoads[ChoicedRoad];
+		SelectedClass = AllBPRoads[ChoicedRoadName];
+
 		if (SelectedClass != nullptr)
 		{
 			AActorBaseRoad* NewRoad = GetWorld()->SpawnActor<AActorBaseRoad>(SelectedClass, SpawnRoadLocation, SpawnRotation);
@@ -85,7 +95,7 @@ void AActorGeneratorMap::SpawnRoad()
 
 void AActorGeneratorMap::DeleteRoad()
 {
-	UE_LOG(GeneratorMapLog,Display,TEXT("FUNCTION DeleteRoad called"));
+	UE_LOG(GeneratorMapLog,Display,TEXT("Function DeleteRoad called"));
 
 	if (SpawnedRoad.IsValidIndex(0))
 	{
@@ -101,86 +111,55 @@ void AActorGeneratorMap::DeleteRoad()
 }
 
 
-int32 AActorGeneratorMap::ChoiceRoadToSpawn()
+FName AActorGeneratorMap::ChoiceRoadToSpawn()
 {
-	UE_LOG(GeneratorMapLog, Display, TEXT("FUNCTION ChoiceRoadToSpawn called"));
+	UE_LOG(GeneratorMapLog, Display, TEXT("Function ChoiceRoadToSpawn called"));
 
-	ChoicedRoad = FMath::RandRange(0, AllBPRoads.Num()-1);
-
-	//Rule for turret road spawn (only after safe road)
-	if (ChoicedRoad == 2)
-	{
-		if (!SpawnedRoad.IsEmpty() && SpawnedRoad.Last()->IsA(AActorSafeRoad::StaticClass()))
+		//Chance sum
+		int32 ChanceSum = 0;
+		for (const TPair<FName,int32>& Pair : CurrentRoadChance)
 		{
-			return ChoicedRoad = 2;
+			ChanceSum += Pair.Value;
 		}
-		else
-		{
-			ChoicedRoad = 1;
-		}
-	}
-	UE_LOG(GeneratorMapLog, Display, TEXT("Chosed num is %i, road for spawn is: %s"), ChoicedRoad, *GetNameSafe(AllBPRoads[ChoicedRoad]));
 
-	//Limits
-	if(SafeRoadCounter == MaxSafeRoadInRow)
+	int32 RandNum = FMath::RandRange(1, ChanceSum);
+	UE_LOG(GeneratorMapLog, Display, TEXT("Chosed num is %i"), RandNum);
+
+	//Temporary chance variables
+	int32 SafeRoadChnace = *CurrentRoadChance.Find("SafeRoad");
+	int32 DangerRoadChnace = *CurrentRoadChance.Find("DangerRoad");
+	int32 TurretRoadChnace = *CurrentRoadChance.Find("TurretRoad");
+
+	//Check chances
+	if (RandNum <= SafeRoadChnace)//Safe Road
 	{
-		UE_LOG(GeneratorMapLog, Display, TEXT("Use of an exception: SafeRoadCounter == MaxSafeRoadInRow, SafeRoadCounter is: %i  "), SafeRoadCounter);
-		ChoicedRoad = 1;
+		ChoicedRoadName = "SafeRoad";
+		return ChoicedRoadName;
 	}
-	else if (DangerRoadCounter == MaxDangerRoadInRow)
-	{ 
-		UE_LOG(GeneratorMapLog, Display, TEXT("Use of an exception: DangerRoadCounter == MaxDangerRoadInRow, DangerRoadCounter is: %i  "), DangerRoadCounter);
-		ChoicedRoad = 0;
-	}
-
-	//Case spawn
-	switch (ChoicedRoad)
+	else if (RandNum <= SafeRoadChnace + DangerRoadChnace)//Danger Road
 	{
-	
-	case 0://Safe road
-		UE_LOG(GeneratorMapLog, Display, TEXT
-		("Called case 0:\n SafeRoadCounter: %d\n DangerRoadCounter: %d\n Returned ChoicedRoad: %d"),
-			SafeRoadCounter, DangerRoadCounter, ChoicedRoad);
-
-		SafeRoadCounter++;
-		DangerRoadCounter = 0;
-		return ChoicedRoad;
-
-	case 1://Danger road
-		UE_LOG(GeneratorMapLog, Display, TEXT("Called case 1:\n SafeRoadCounter: %d\n DangerRoadCounter: %d\n Returned ChoicedRoad: %d"),
-		SafeRoadCounter, DangerRoadCounter, ChoicedRoad);
-
-		DangerRoadCounter++;
-		SafeRoadCounter = 0;
-		return ChoicedRoad;
-
-	case 2://Turret road
-		UE_LOG(GeneratorMapLog, Display, TEXT
-		("Called case 2:\n SafeRoadCounter: %d\n DangerRoadCounter: %d\n Returned ChoicedRoad: %d"),
-			SafeRoadCounter, DangerRoadCounter, ChoicedRoad);
-
-		SafeRoadCounter = 0;
-		DangerRoadCounter = 0;
-		return ChoicedRoad;
-
-	default:
-
-		UE_LOG(GeneratorMapLog, Display, TEXT
-		("Called default case:\n SafeRoadCounter: %d\n DangerRoadCounter: %d\n Returned ChoicedRoad: %d"),
-			SafeRoadCounter, DangerRoadCounter, ChoicedRoad);
-
-		ChoicedRoad = 0;
-		SafeRoadCounter++;
-		DangerRoadCounter = 0;
-		return ChoicedRoad;
+		ChoicedRoadName = "DangerRoad";
+		return ChoicedRoadName;
 	}
+	else if (RandNum <= SafeRoadChnace + DangerRoadChnace + TurretRoadChnace)//Turret Road
+	{
+		ChoicedRoadName = "TurretRoad";
+		return ChoicedRoadName;
+	}
+	else
+	{
+		UE_LOG(GeneratorMapLog,Warning,TEXT("No one of all chance not worked"));
+		ChoicedRoadName = "SafeRoad";
+	}
+
+	return ChoicedRoadName;
 }
+
 
 void AActorGeneratorMap::SpawnFirstRoad()
 {
 	UE_LOG(GeneratorMapLog, Display, TEXT("Function SpawnFirstRoad called"));
 	FRotator SpawnRotation = FRotator::ZeroRotator;
-
 	if (IsValid(FirstRoadBP))
 	{
 		AActorBaseRoad* NewRoad = GetWorld()->SpawnActor<AActorBaseRoad>(FirstRoadBP, SpawnRoadLocation, SpawnRotation);
@@ -189,11 +168,6 @@ void AActorGeneratorMap::SpawnFirstRoad()
 			NewRoad->RoadID = NextRoadID;
 			NextRoadID++;
 
-			UE_LOG(GeneratorMapLog, Display, TEXT("New road %i has been spawned in %s, Road %s"),
-				NewRoad->RoadID,
-				*SpawnRoadLocation.ToString(),
-				*UEnum::GetValueAsString(NewRoad->RoadType));
-
 				SpawnedRoad.Add(NewRoad);
 				SpawnRoadLocation += StepToSpawn;
 				NewRoad->RoadID++;
@@ -201,7 +175,7 @@ void AActorGeneratorMap::SpawnFirstRoad()
 	}
 }
 
-void AActorGeneratorMap::PlayerProgression()
+void AActorGeneratorMap::PlayerProgression()//Сюда можо добавить изминение шансов
 {
 	APawnPlayer* Player = Cast<APawnPlayer>(UGameplayStatics::GetActorOfClass(GetWorld(),APawnPlayer::StaticClass()));
 
