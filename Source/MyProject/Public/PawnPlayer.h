@@ -48,9 +48,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float MaxRecord;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-		float MoveCoolDown;
-
 private:
 	//Movement
 	void CeckTargetCell(int32 RoadNum, int32 CellNum);
@@ -72,7 +69,6 @@ public:
 	int32 PlayerCellLocation;
 
 	bool bCanMove;
-	FTimerHandle MoveCoolDownHandle;
 
 protected:
 	//World info

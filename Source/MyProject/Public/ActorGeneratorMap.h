@@ -67,6 +67,16 @@ private:
 	//Current chance
 	TMap<FName, int32> CurrentRoadChance;
 
+	//Limits
+	int32 SafeRoadLimit;
+	int32 DangerRoadLimit;
+	int32 TurretRoadLimit;
+
+	//Counters
+	int32 SafeRoadCounter;
+	int32 DangerRoadCounter;
+	int32 TurretRoadCounter;
+
 
 	//First road
 	int32 FirstRoadsCounter;

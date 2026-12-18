@@ -16,7 +16,6 @@ APawnPlayer::APawnPlayer()
 
 	PlayerRoadLocation = 0;
 	PlayerCellLocation = 5;
-	MoveCoolDown = 0.2f;
 
 	CurrentRecord = PlayerRoadLocation;
 
@@ -112,17 +111,7 @@ void APawnPlayer::MoveForward()
 
 	TargetRoad = PlayerRoadLocation + 1;
 
-	if (GetWorld()->GetTimerManager().IsTimerActive(MoveCoolDownHandle))//Check timer for cooldown is finished?
-	{
-		float RemainingTimer = GetWorld()->GetTimerManager().GetTimerRemaining(MoveCoolDownHandle);
-		UE_LOG(PlayerLog, Log, TEXT("The timer is not finished. Remaining time: %f"), RemainingTimer);
-		return;
-	}
-	else
-	{
-		UE_LOG(PlayerLog, Display, TEXT("The timer has finished"));
-		CeckTargetCell(TargetRoad, PlayerCellLocation);
-	}
+	CeckTargetCell(TargetRoad, PlayerCellLocation);
 
 	UE_LOG(PlayerLog, Log, TEXT("bCanMove is: %s"), bCanMove ? TEXT("true") : TEXT("false"));
 	if (bCanMove)
@@ -142,7 +131,6 @@ void APawnPlayer::MoveForward()
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					SetActorLocation(NewLocation);
 					bCanMove = false;
-					GetWorldTimerManager().SetTimer(MoveCoolDownHandle, [this] {bCanMove = true; }, MoveCoolDown, false);
 				}
 			}
 		}
@@ -155,17 +143,7 @@ void APawnPlayer::MoveBackward()
 
 	TargetRoad = PlayerRoadLocation - 1;
 
-	if (GetWorld()->GetTimerManager().IsTimerActive(MoveCoolDownHandle))//Check timer for cooldown is finished?
-	{
-		float RemainingTimer = GetWorld()->GetTimerManager().GetTimerRemaining(MoveCoolDownHandle);
-		UE_LOG(PlayerLog, Log, TEXT("The timer is not finished. Remaining time: %f"), RemainingTimer);
-		return;
-	}
-	else
-	{
-		UE_LOG(PlayerLog, Display, TEXT("The timer has finished"));
 		CeckTargetCell(TargetRoad, PlayerCellLocation);
-	}
 
 	UE_LOG(PlayerLog, Log, TEXT("bCanMove is: %s"), bCanMove ? TEXT("true") : TEXT("false"));
 	if (bCanMove)
@@ -184,7 +162,6 @@ void APawnPlayer::MoveBackward()
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					SetActorLocation(NewLocation);
 					bCanMove = false;
-					GetWorldTimerManager().SetTimer(MoveCoolDownHandle, [this] {bCanMove = true; }, MoveCoolDown, false);
 				}
 			}
 		}
@@ -197,17 +174,7 @@ void APawnPlayer::MoveLeft()
 
 	TargetCell = PlayerCellLocation - 1;
 
-	if (GetWorld()->GetTimerManager().IsTimerActive(MoveCoolDownHandle))//Check timer for cooldown is finished?
-	{
-		float RemainingTimer = GetWorld()->GetTimerManager().GetTimerRemaining(MoveCoolDownHandle);
-		UE_LOG(PlayerLog, Log, TEXT("The timer is not finished. Remaining time: %f"), RemainingTimer);
-		return;
-	}
-	else
-	{
-		UE_LOG(PlayerLog, Display, TEXT("The timer has finished"));
 		CeckTargetCell(TargetRoad, PlayerCellLocation);
-	}
 
 	UE_LOG(PlayerLog, Log, TEXT("bCanMove is: %s"), bCanMove ? TEXT("true") : TEXT("false"));
 	if (bCanMove)
@@ -229,7 +196,6 @@ void APawnPlayer::MoveLeft()
 					UE_LOG(PlayerLog, Display, TEXT("Player new location is: %s"), *NewLocation.ToString());
 					SetActorLocation(NewLocation);
 					bCanMove = false;
-					GetWorldTimerManager().SetTimer(MoveCoolDownHandle, [this] {bCanMove = true; }, MoveCoolDown, false);
 				}
 			}
 		}
@@ -239,19 +205,10 @@ void APawnPlayer::MoveLeft()
 void APawnPlayer::MoveRight()
 {
 	UE_LOG(PlayerLog, Display, TEXT("Function MoveRight called"));
+
 	TargetCell = PlayerCellLocation + 1;
 
-	if (GetWorld()->GetTimerManager().IsTimerActive(MoveCoolDownHandle))//Check timer for cooldown is finished?
-	{
-		float RemainingTimer = GetWorld()->GetTimerManager().GetTimerRemaining(MoveCoolDownHandle);
-		UE_LOG(PlayerLog, Log, TEXT("The timer is not finished. Remaining time: %f"), RemainingTimer);
-		return;
-	}
-	else
-	{
-		UE_LOG(PlayerLog, Display, TEXT("The timer has finished"));
 		CeckTargetCell(TargetRoad, PlayerCellLocation);
-	}
 
 	UE_LOG(PlayerLog, Log, TEXT("bCanMove is: %s"), bCanMove ? TEXT("true") : TEXT("false"));
 	if (bCanMove)
@@ -272,7 +229,6 @@ void APawnPlayer::MoveRight()
 					UE_LOG(PlayerLog, Display, TEXT("Player new location is: %s"), *NewLocation.ToString());
 					SetActorLocation(NewLocation);
 					bCanMove = false;
-					GetWorldTimerManager().SetTimer(MoveCoolDownHandle, [this] {bCanMove = true; }, MoveCoolDown, false);
 				}
 			}
 		}
