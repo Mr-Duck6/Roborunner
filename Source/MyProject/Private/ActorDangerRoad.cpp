@@ -165,4 +165,3 @@ void AActorDangerRoad::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
     DeleteCar();
 }
-

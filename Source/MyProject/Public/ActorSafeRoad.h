@@ -37,7 +37,6 @@ public:
 	int32 MaxObjectsInRow = 3;
 
 
-
 private:
 	void SpawnObject();
 	void DeleteObjects();

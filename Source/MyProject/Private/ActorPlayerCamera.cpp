@@ -20,11 +20,11 @@ AActorPlayerCamera::AActorPlayerCamera()
 	Camera->SetupAttachment(SpringArm);
 
 	// Variables initialization
-	YLeftLimit = -500.f;
-	YRightLimit = 500.f;
+	YLeftLimit = -400.f;
+	YRightLimit = 400.f;
 	Speed = 5.0f;
 
-	DistanceBetweenPlayer = FVector(-300.0f, 0.0f, 400.0f);
+	DistanceBetweenPlayer = FVector(-200.0f, 0.0f, 300.f);
 }
 
 void AActorPlayerCamera::BeginPlay()

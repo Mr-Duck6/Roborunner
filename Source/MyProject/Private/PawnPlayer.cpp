@@ -131,6 +131,8 @@ void APawnPlayer::MoveForward()
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					SetActorLocation(NewLocation);
 					bCanMove = false;
+
+					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
 			}
 		}
@@ -162,6 +164,8 @@ void APawnPlayer::MoveBackward()
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					SetActorLocation(NewLocation);
 					bCanMove = false;
+
+					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
 			}
 		}
@@ -174,7 +178,7 @@ void APawnPlayer::MoveLeft()
 
 	TargetCell = PlayerCellLocation - 1;
 
-		CeckTargetCell(TargetRoad, PlayerCellLocation);
+		CeckTargetCell(PlayerRoadLocation, TargetCell);
 
 	UE_LOG(PlayerLog, Log, TEXT("bCanMove is: %s"), bCanMove ? TEXT("true") : TEXT("false"));
 	if (bCanMove)
@@ -196,6 +200,8 @@ void APawnPlayer::MoveLeft()
 					UE_LOG(PlayerLog, Display, TEXT("Player new location is: %s"), *NewLocation.ToString());
 					SetActorLocation(NewLocation);
 					bCanMove = false;
+
+					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
 			}
 		}
@@ -208,7 +214,7 @@ void APawnPlayer::MoveRight()
 
 	TargetCell = PlayerCellLocation + 1;
 
-		CeckTargetCell(TargetRoad, PlayerCellLocation);
+		CeckTargetCell(PlayerRoadLocation, TargetCell);
 
 	UE_LOG(PlayerLog, Log, TEXT("bCanMove is: %s"), bCanMove ? TEXT("true") : TEXT("false"));
 	if (bCanMove)
@@ -229,6 +235,8 @@ void APawnPlayer::MoveRight()
 					UE_LOG(PlayerLog, Display, TEXT("Player new location is: %s"), *NewLocation.ToString());
 					SetActorLocation(NewLocation);
 					bCanMove = false;
+
+					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
 			}
 		}

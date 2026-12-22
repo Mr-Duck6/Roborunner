@@ -76,8 +76,5 @@ protected:
 		class AActorGeneratorMap* CachedMapGenerator = nullptr;
 
 private:
-	const int32 OneStep = 100;
 	const FVector NeededZCord = { 0,0,50 };
-
-
 };

@@ -30,8 +30,6 @@ protected:
 
 public:	
 
-	virtual void Tick(float DeltaTime) override;
-
 	void GeneratCells();
 	void DeleteCells();
 
@@ -42,12 +40,6 @@ public:
 	int32 CellStep;
 	int32 StartSpawn;
 	int32 EndSpawn;
-
-	void SpawnEdgeObjects();
-	void DeleteEdgeObjects();
-	UPROPERTY(EditAnywhere,BlueprintReadWrite)
-	TSubclassOf<AActorBaseObject>EdgeObjectBP;
-	TArray<AActorBaseObject*>SpawnedEdgeObjects;
 	
 	//Road parameters
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Road parametrs")
