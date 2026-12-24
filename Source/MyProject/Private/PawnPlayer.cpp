@@ -17,6 +17,8 @@ APawnPlayer::APawnPlayer()
 	PlayerRoadLocation = 0;
 	PlayerCellLocation = 5;
 
+	CoolDown = 0.25f;
+
 	CurrentRecord = PlayerRoadLocation;
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("RootComponent"));
@@ -25,6 +27,9 @@ APawnPlayer::APawnPlayer()
 	PlayerMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlayerMesh"));
 
 	PlayerMesh->SetupAttachment(Root);
+
+
+	bInvinsibleMode = false;
 
 }
 
@@ -63,6 +68,14 @@ void APawnPlayer::BeginPlay()
 	{
 		MaxRecord = GI->CurrentSave->PlayerRecord;
 	}
+
+}
+
+void APawnPlayer::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+
+	GetWorldTimerManager().ClearTimer(PlayerCDHandle);
 }
 
 void APawnPlayer::Tick(float DeltaTime)
@@ -84,6 +97,14 @@ void APawnPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 
 void APawnPlayer::CeckTargetCell(int32 RoadNum, int32 CellNum)
 {
+
+	if (bInvinsibleMode)//Invinsible mode
+	{
+		UE_LOG(PlayerLog, Log, TEXT("Invinsible mode is: %s"), bInvinsibleMode? TEXT("true") : TEXT("false"));
+		bCanMove = true;
+		return;
+	}
+
 	bCanMove = false;
 
 	if (!IsValid(CachedMapGenerator) || RoadNum < 0 || CellNum < 0)
@@ -109,6 +130,12 @@ void APawnPlayer::MoveForward()
 {
 	UE_LOG(PlayerLog, Display, TEXT("Function MoveForward called"));
 
+	//Check CD
+	if (!CheckCoolDown())
+	{
+		return;
+	}
+
 	TargetRoad = PlayerRoadLocation + 1;
 
 	CeckTargetCell(TargetRoad, PlayerCellLocation);
@@ -130,7 +157,10 @@ void APawnPlayer::MoveForward()
 					PlayerRoadLocation = TargetRoad;
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					SetActorLocation(NewLocation);
+
+					//CD
 					bCanMove = false;
+					StartTimerForMove();
 
 					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
@@ -142,6 +172,12 @@ void APawnPlayer::MoveForward()
 void APawnPlayer::MoveBackward()
 {
 	UE_LOG(PlayerLog, Display, TEXT("Function MoveBackward called"));
+
+	//Check CD
+	if (!CheckCoolDown())
+	{
+		return;
+	}
 
 	TargetRoad = PlayerRoadLocation - 1;
 
@@ -163,9 +199,14 @@ void APawnPlayer::MoveBackward()
 					PlayerRoadLocation = TargetRoad;
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					SetActorLocation(NewLocation);
+
+					//CD
 					bCanMove = false;
+					StartTimerForMove();
 
 					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
+
+
 				}
 			}
 		}
@@ -175,6 +216,12 @@ void APawnPlayer::MoveBackward()
 void APawnPlayer::MoveLeft()
 {
 	UE_LOG(PlayerLog, Display, TEXT("Function MoveLeft called"));
+
+	//Check CD
+	if (!CheckCoolDown())
+	{
+		return;
+	}
 
 	TargetCell = PlayerCellLocation - 1;
 
@@ -199,7 +246,10 @@ void APawnPlayer::MoveLeft()
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					UE_LOG(PlayerLog, Display, TEXT("Player new location is: %s"), *NewLocation.ToString());
 					SetActorLocation(NewLocation);
+
+					//CD
 					bCanMove = false;
+					StartTimerForMove();
 
 					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
@@ -211,6 +261,12 @@ void APawnPlayer::MoveLeft()
 void APawnPlayer::MoveRight()
 {
 	UE_LOG(PlayerLog, Display, TEXT("Function MoveRight called"));
+
+	//Check CD
+	if (!CheckCoolDown())
+	{
+		return;
+	}
 
 	TargetCell = PlayerCellLocation + 1;
 
@@ -234,12 +290,40 @@ void APawnPlayer::MoveRight()
 					FVector NewLocation = TargetCellObj->CellCenterLocation + NeededZCord;
 					UE_LOG(PlayerLog, Display, TEXT("Player new location is: %s"), *NewLocation.ToString());
 					SetActorLocation(NewLocation);
+
+					//CD
 					bCanMove = false;
+					StartTimerForMove();
 
 					UE_LOG(PlayerLog, Log, TEXT("Player road is: %i, cell: %i"), PlayerRoadLocation, PlayerCellLocation);
 				}
 			}
 		}
+	}
+}
+
+bool APawnPlayer::CheckCoolDown()//CD for move
+{
+
+	if (UWorld* World = GetWorld())
+	{
+		if (GetWorld()->GetTimerManager().IsTimerActive(PlayerCDHandle))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void APawnPlayer::StartTimerForMove()//Set timer;
+{
+	if (UWorld* World = GetWorld())
+	{
+		FTimerDelegate TimerDelegate;
+		TimerDelegate.BindWeakLambda(this,[this]() { bCanMove = true; });
+
+		GetWorld()->GetTimerManager().SetTimer(PlayerCDHandle, TimerDelegate, CoolDown, false);
 	}
 }
 
@@ -260,6 +344,12 @@ void APawnPlayer::SaveNewRecoed()//Save current player road location if this mov
 
 void APawnPlayer::Death()
 {
+	if (bInvinsibleMode)
+	{
+		UE_LOG(PlayerLog, Log, TEXT("God mode is: %s"), bInvinsibleMode ? TEXT("true") : TEXT("false"));
+		return;
+	}
+
 	UE_LOG(PlayerLog, Display, TEXT("Death function called"));
 
 	SaveNewRecoed();

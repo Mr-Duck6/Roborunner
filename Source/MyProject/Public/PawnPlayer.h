@@ -19,6 +19,7 @@ class MYPROJECT_API APawnPlayer : public APawn
 	GENERATED_BODY()
 
 public:
+	APawnPlayer();
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 		USceneComponent* Root;
@@ -26,10 +27,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 		UStaticMeshComponent* PlayerMesh;
 
-	APawnPlayer();
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 public:	
 
@@ -70,6 +71,10 @@ public:
 
 	bool bCanMove;
 
+	//GodMode
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Invinsible mode")
+	bool bInvinsibleMode;
+
 protected:
 	//World info
 	UPROPERTY()
@@ -77,4 +82,10 @@ protected:
 
 private:
 	const FVector NeededZCord = { 0,0,50 };
+
+	float CoolDown;
+	FTimerHandle PlayerCDHandle;
+
+	bool CheckCoolDown();
+	void StartTimerForMove();
 };

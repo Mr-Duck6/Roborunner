@@ -6,7 +6,9 @@
 #include "ActorBaseRoad.h"
 #include "ActorBrokenRoad.generated.h"
 
-
+/**
+ * 
+ */
 UCLASS()
 class MYPROJECT_API AActorBrokenRoad : public AActorBaseRoad
 {
