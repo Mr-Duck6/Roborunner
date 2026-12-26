@@ -43,3 +43,11 @@
     └── Player_WBP.uasset            Player UI widget
  ```   
 ### Source:
+
+
+## #Documentation
+- GDD: https://docs.google.com/document/d/1vr818mSWcLslWLrdSspz1EAbvgZ9KkLs7YW6odetMQE/edit?tab=t.0#heading=h.pfl6ztj5vl9 
+- Business requirements: https://docs.google.com/document/d/1hFbbeQVkkkovNXKn6hwkYnZw-L565hLrpI9a-4ZAsjE/edit?tab=t.0
+- Dictionary: https://docs.google.com/document/d/1JnLjJOko5ABoPJOCyaUGIjsKuLfCSxj8t_38l2HirL8/edit?tab=t.0
+- Concept: https://docs.google.com/document/d/1nAnIdkV5JpEGGE5h-TyrDgJamApiNRoyurAmn1Nr154/edit?tab=t.0
+- Technical document: https://docs.google.com/document/d/1JAq8ggBaYqB8YP81QsZxkejaaQ1PRiLZqYCV2J2bLlk/edit?tab=t.0
