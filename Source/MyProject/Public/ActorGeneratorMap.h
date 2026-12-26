@@ -61,16 +61,11 @@ public:
 private:
 	FName ChoiceRoadToSpawn();
 	FName ChoicedRoad;
-	const int32 InitialQuantityRoad = 2;
+	const int32 InitialQuantityRoad = 50;
 	FVector SpawnRoadLocation;
 
 	//Current chance
 	TMap<FName, int32> CurrentRoadChance;
-
-	//Limits
-	int32 SafeRoadLimit;
-	int32 DangerRoadLimit;
-	int32 TurretRoadLimit;
 
 	//Counters
 	int32 SafeRoadCounter;
@@ -83,7 +78,9 @@ private:
 	const int32 FirstRoads = 5;
 	void SpawnFirstRoad();
 
-
 	const FVector StepToSpawn = { 100, 0, 0 };
+
+	UPROPERTY()
+	TObjectPtr<APawnPlayer> Player;
 
 };

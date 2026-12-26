@@ -16,23 +16,20 @@ AActorGeneratorMap::AActorGeneratorMap()
 
 	ChoicedRoadName = "SafeRoad";
 
-	StartSpawnThreshold = 2;
+	StartSpawnThreshold = 15;
 	NextTriggerLocation = StartSpawnThreshold;
-
-	//Limits
-	SafeRoadLimit = 3;
-	DangerRoadLimit = 4;
-	TurretRoadLimit = 1;
-
-	//Counters
-	SafeRoadCounter =0;
-	DangerRoadCounter =0;
-	TurretRoadCounter =0;
 }
 
 void AActorGeneratorMap::BeginPlay()
 {
 	Super::BeginPlay();
+
+	Player = Cast<APawnPlayer>(
+		UGameplayStatics::GetActorOfClass(
+			GetWorld(),
+			APawnPlayer::StaticClass()
+		)
+	);
 
 	//Start chance
 	if (!RoadChanceDAPtr)
@@ -80,26 +77,7 @@ void AActorGeneratorMap::SpawnRoad()
 
 	ChoiceRoadToSpawn();
 
-	//Check limits
-	if (SafeRoadCounter >= SafeRoadLimit)
-	{
-		UE_LOG(GeneratorMapLog, Log, TEXT("Safe road limit was reached"));
-		ChoicedRoadName = "DangerRoad";
-	}
-	else if(DangerRoadCounter >= DangerRoadLimit)
-	{
-		UE_LOG(GeneratorMapLog, Log, TEXT("Danger road limit was reached"));
-		ChoicedRoadName = "SafeRoad";
-	}
-	else if (TurretRoadCounter >= TurretRoadLimit)
-	{
-		UE_LOG(GeneratorMapLog, Log, TEXT("Turret road limit was reached"));
-		ChoicedRoadName = "DangerRoad";
-	}
-	else
-	{
-
-
+	
 		TSubclassOf<AActorBaseRoad> SelectedClass;
 		if (TSubclassOf<AActorBaseRoad>* FoundKey = AllBPRoads.Find(ChoicedRoadName))
 		{
@@ -124,7 +102,6 @@ void AActorGeneratorMap::SpawnRoad()
 				}
 			}
 		}
-	}
 }
 
 void AActorGeneratorMap::DeleteRoad()
@@ -224,24 +201,17 @@ void AActorGeneratorMap::SpawnFirstRoad()
 
 void AActorGeneratorMap::PlayerProgression()
 {
-	APawnPlayer* Player = Cast<APawnPlayer>(UGameplayStatics::GetActorOfClass(GetWorld(),APawnPlayer::StaticClass()));
 
-	if (Player)
+	if (Player->PlayerRoadLocation >= NextTriggerLocation)
 	{
-		if (Player->PlayerRoadLocation >= NextTriggerLocation)
-		{
-			SpawnRoad();
-			DeleteRoad();
-			NextTriggerLocation++;
-		}
-		else
-		{
-			if (Player->PlayerRoadLocation >= NextTriggerLocation)
-			{
-				UE_LOG(GeneratorMapLog, Log, TEXT("FALSE"));
-			}
-			UE_LOG(GeneratorMapLog, Log, TEXT("PlayerLocation: %i, NextTriggerLocation: %i,"), Player->PlayerRoadLocation, NextTriggerLocation);
-		}
+		UE_LOG(GeneratorMapLog, Warning,
+			TEXT("Player Location: %d | Next Trigger: %d"),
+			Player->PlayerRoadLocation,
+			NextTriggerLocation);
+
+		SpawnRoad();
+		DeleteRoad();
+		NextTriggerLocation++;
 	}
 }
 
