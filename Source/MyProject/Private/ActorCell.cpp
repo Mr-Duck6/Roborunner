@@ -1,13 +1,14 @@
 
 
 #include "ActorCell.h"
+#include "ActorBaseRoad.h"
 
 AActorCell::AActorCell()
 {
  
-	PrimaryActorTick.bCanEverTick = false;
-
 	Occupied = false;
+	CellID = 0;
+
 
 }
 
@@ -16,6 +17,5 @@ void AActorCell::BeginPlay()
 {
 	Super::BeginPlay();
 	CellCenterLocation = GetActorLocation();
-	
 }
 

@@ -27,23 +27,22 @@ void AActorSafeRoad::Tick(float DeltaTime)
 
 void AActorSafeRoad::SpawnObject()
 {
-
     int32 LocalSpawnedCounter = 0;
 
     for (int32 i = 0; i < SpawnedCell.Num(); i++)
     {
-        if (LocalSpawnedCounter >= MaxObjectsInRow)//Limit
+        if (LocalSpawnedCounter >= MaxObjectsInRow)//Limit achieved
         {
             return;
         }
 
-        bool bCreateObject = FMath::RandBool();
+        bool bCreateObject = FMath::RandBool();//Spawn object?
 
         if (bCreateObject && IsValid(SpawnedCell[i]))//Spawn random object in random cell
         {
-            int32 SelectedIndex = ChoiceObjectToSpawn();
+            int32 SelectedIndex = ChoiceObjectToSpawn();//Choice random object to spawn
 
-            if (AllBPObject.IsValidIndex(SelectedIndex) && AllBPObject[SelectedIndex])
+            if (AllBPObject.IsValidIndex(SelectedIndex) && AllBPObject[SelectedIndex])//Spawn and setting parameters
             {
                 FVector SpawnLocation = SpawnedCell[i]->CellCenterLocation;
                 FRotator SpawnRotation = FRotator::ZeroRotator;
@@ -72,7 +71,6 @@ void AActorSafeRoad::DeleteObjects()
             Obj->Destroy();
         }
     }
-
     SpawnedObjects.Empty();
 }
 

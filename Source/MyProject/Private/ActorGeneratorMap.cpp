@@ -16,6 +16,9 @@ AActorGeneratorMap::AActorGeneratorMap()
 
 	ChoicedRoadName = "SafeRoad";
 
+	StartSpawnThreshold = 2;
+	NextTriggerLocation = StartSpawnThreshold;
+
 	//Limits
 	SafeRoadLimit = 3;
 	DangerRoadLimit = 4;
@@ -45,7 +48,7 @@ void AActorGeneratorMap::BeginPlay()
 	}
 	
 	//Spawn first 30 roads
-	NextTriggerLocation = StartSpawnThreshold + 1; 
+
 	for (int32 i = 0; i < InitialQuantityRoad; i++)
 	{
 		SpawnRoad();
@@ -219,7 +222,7 @@ void AActorGeneratorMap::SpawnFirstRoad()
 	}
 }
 
-void AActorGeneratorMap::PlayerProgression()//Сюда можо добавить изминение шансов
+void AActorGeneratorMap::PlayerProgression()
 {
 	APawnPlayer* Player = Cast<APawnPlayer>(UGameplayStatics::GetActorOfClass(GetWorld(),APawnPlayer::StaticClass()));
 
@@ -227,9 +230,17 @@ void AActorGeneratorMap::PlayerProgression()//Сюда можо добавить
 	{
 		if (Player->PlayerRoadLocation >= NextTriggerLocation)
 		{
-			NextTriggerLocation++;
 			SpawnRoad();
 			DeleteRoad();
+			NextTriggerLocation++;
+		}
+		else
+		{
+			if (Player->PlayerRoadLocation >= NextTriggerLocation)
+			{
+				UE_LOG(GeneratorMapLog, Log, TEXT("FALSE"));
+			}
+			UE_LOG(GeneratorMapLog, Log, TEXT("PlayerLocation: %i, NextTriggerLocation: %i,"), Player->PlayerRoadLocation, NextTriggerLocation);
 		}
 	}
 }

@@ -43,11 +43,11 @@ public:
 		TArray<AActorBaseRoad*> SpawnedRoad;
 
 	UPROPERTY(EditAnywhere, Category = "Map Generation")
-		int32 StartSpawnThreshold = 15;
+		int32 StartSpawnThreshold;
 
 	AActorBaseRoad* GetRoadByID(int32 TargetID);
 	int32 NextRoadID;
-	int32 NextTriggerLocation = 15;
+	int32 NextTriggerLocation;
 	int32 CurrentPlayerLocation;
 	
 	//First road
@@ -61,7 +61,7 @@ public:
 private:
 	FName ChoiceRoadToSpawn();
 	FName ChoicedRoad;
-	const int32 InitialQuantityRoad = 30;
+	const int32 InitialQuantityRoad = 2;
 	FVector SpawnRoadLocation;
 
 	//Current chance
@@ -83,7 +83,7 @@ private:
 	const int32 FirstRoads = 5;
 	void SpawnFirstRoad();
 
-	const FVector StepToSpawn = { 100, 0, 0 };
 
+	const FVector StepToSpawn = { 100, 0, 0 };
 
 };

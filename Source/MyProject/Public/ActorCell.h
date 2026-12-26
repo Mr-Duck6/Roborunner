@@ -22,4 +22,7 @@ public:
 	bool Occupied;
 	FVector CellCenterLocation;
 
+	int32 CellID;
+	int32 CellRoadID;
+
 };
