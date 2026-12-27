@@ -3,7 +3,7 @@
 #include "ActorTurretRoad.h"
 #include "ActorTurret.h"
 
-DEFINE_LOG_CATEGORY(TurretRoad);
+DEFINE_LOG_CATEGORY(TurretRoadLog);
 
 AActorTurretRoad::AActorTurretRoad()
 {
@@ -16,12 +16,12 @@ void AActorTurretRoad::BeginPlay()
 	Super::BeginPlay();
 	SpawnTurret();
 
-	UE_LOG(TurretRoad, Log, TEXT("Turret road was spawned, road ID = %i"), RoadID);
+	UE_LOG(TurretRoadLog, Log, TEXT("Turret road was spawned, road ID = %i"), RoadID);
 }
 
 void AActorTurretRoad::SpawnTurret()
 {
-	UE_LOG(RoadLog, Display, TEXT("Function SpawnTurret called"));
+	UE_LOG(TurretRoadLog, Display, TEXT("Function SpawnTurret called"));
 	FVector SpawnLocation = GetActorLocation() - FVector(0, 600, 0);
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 
@@ -30,7 +30,7 @@ void AActorTurretRoad::SpawnTurret()
 
 void AActorTurretRoad::DeleteTurret()
 {
-	UE_LOG(RoadLog, Display, TEXT("Function DeleteTurret called"));
+	UE_LOG(TurretRoadLog, Display, TEXT("Function DeleteTurret called"));
 	if (IsValid(Turret))
 	{
 		Turret->Destroy();

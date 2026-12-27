@@ -24,7 +24,7 @@ AActorPlayerCamera::AActorPlayerCamera()
 	YRightLimit = 400.f;
 	Speed = 5.0f;
 
-	DistanceBetweenPlayer = FVector(-200.0f, 0.0f, 300.f);
+	DistanceBetweenPlayer = FVector(-55.0f, 0.0f, 160.f);
 }
 
 void AActorPlayerCamera::BeginPlay()

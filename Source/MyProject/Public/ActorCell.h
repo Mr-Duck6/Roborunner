@@ -19,8 +19,9 @@ protected:
 
 public:	
 
-	bool Occupied;
-	bool IsPlayerHere;
+	bool bOccupied;
+	bool bIsPlayerHere;
+	bool bEdgeCell;
 	FVector CellCenterLocation;
 
 	int32 CellID;

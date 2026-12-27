@@ -5,10 +5,10 @@
 
 AActorCell::AActorCell()
 {
-	Occupied = false;
+	bOccupied = false;
 	CellID = 0;
-	IsPlayerHere = false;
-
+	bIsPlayerHere = false;
+	bEdgeCell = false;
 }
 
 

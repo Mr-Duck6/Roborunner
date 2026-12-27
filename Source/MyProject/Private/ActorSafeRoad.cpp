@@ -28,13 +28,16 @@ void AActorSafeRoad::SpawnObject()
 
     for (int32 i = 0; i < SpawnedCell.Num(); i++)
     {
-        if (LocalSpawnedCounter >= MaxObjectsInRow)//Limit achieved
+
+        //Is Limit achieved?
+        if (LocalSpawnedCounter >= MaxObjectsInRow)
         {
             return;
         }
 
         bool bCreateObject = FMath::RandBool();
 
+        //Spawn object
         if (bCreateObject && IsValid(SpawnedCell[i]))
         {
             int32 SelectedIndex = ChoiceObjectToSpawn();
@@ -50,7 +53,7 @@ void AActorSafeRoad::SpawnObject()
                 if (NewObject)
                 {
                     SpawnedObjects.Add(NewObject);
-                    SpawnedCell[i]->Occupied = true;
+                    SpawnedCell[i]->bOccupied = true;
                     LocalSpawnedCounter++;
                 }
             }
@@ -64,7 +67,7 @@ void AActorSafeRoad::DeleteObjects()
     {
         if (IsValid(Obj))
         {
-            UE_LOG(RoadLog, Log, TEXT("Delete object: %s, road ID = %i"), *Obj->GetName(), RoadID);
+            UE_LOG(SafeRoadLog, Log, TEXT("Delete object: %s,"), *Obj->GetName());
             Obj->Destroy();
         }
     }

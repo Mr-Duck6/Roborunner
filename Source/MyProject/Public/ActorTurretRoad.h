@@ -6,7 +6,7 @@
 #include "ActorBaseRoad.h"
 #include "ActorTurretRoad.generated.h"
 
-DECLARE_LOG_CATEGORY_EXTERN(TurretRoad, Log, All);
+DECLARE_LOG_CATEGORY_EXTERN(TurretRoadLog, Log, All);
 
 class AActorTurret;
 

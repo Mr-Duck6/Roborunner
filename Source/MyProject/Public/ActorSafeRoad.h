@@ -44,5 +44,4 @@ private:
 
 	int32 ChoicedObject;
 	int32 SpawnedObjectsCounter;
-
 };

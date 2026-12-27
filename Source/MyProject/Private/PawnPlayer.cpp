@@ -113,7 +113,7 @@ void APawnPlayer::CeckTargetCell(int32 RoadNum, int32 CellNum)
 		auto CurrentCell = TargetRoadActor->SpawnedCell[CellNum];
 		if (IsValid(CurrentCell))
 		{
-			bCanMove = !CurrentCell->Occupied;
+			bCanMove = !CurrentCell->bOccupied;
 		}
 	}
 }

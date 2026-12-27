@@ -8,7 +8,7 @@
 #include "ActorBaseObject.h"
 #include "ActorBaseRoad.generated.h"
 
-DECLARE_LOG_CATEGORY_EXTERN(RoadLog, Log, All);
+DECLARE_LOG_CATEGORY_EXTERN(BaseRoadLog, Log, All);
 
 UCLASS()
 class MYPROJECT_API AActorBaseRoad : public AActor
@@ -41,6 +41,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Road parametrs")
 		int32 RoadID;
 
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Edge object")
+		TArray<TSubclassOf<AActorBaseObject>> EdgeObjects;
+
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
 
 protected:
@@ -48,10 +51,15 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Road parametrs")
 	ERoadType RoadType = ERoadType::BaseRoad;
 
-	const int32 RoadLenght = 11;
+	const int32 RoadLenght = 20;
 
 	int32 CellStep;
 	int32 StartSpawn;
-	int32 EndSpawn;
+
+	void SpawnEdgeObject();
+	void DeleteEdgeObjects();
+
+private:
+	TArray<AActorBaseObject*> SpawnedEdgeObjects;
 
 };
