@@ -45,10 +45,10 @@ void AActorFogKiller::Tick(float DeltaTime)
 	
 	ChangeFogSpeed();
 
+	//Moving
 	FVector CurrentLocation = GetActorLocation();
 	FVector TargetLocation = CurrentLocation + FVector(CurrentSpeed * DeltaTime, 0.0f, 0.0f);
 	SetActorLocation(TargetLocation);
-
 
 }
 
@@ -72,13 +72,15 @@ void AActorFogKiller::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor
 void AActorFogKiller::OnOverlapEnd(UPrimitiveComponent* OverlappedComp,
 	AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
+
 }
 
+//Dinamic speed changing 
 void AActorFogKiller::ChangeFogSpeed()
 {
 	if (!IsValid(PlayerRef))
 	{
-		UE_LOG(FogKillerLog, Display, TEXT("Player for fog not found"));
+		UE_LOG(FogKillerLog, Error, TEXT("Player for fog not found"));
 		return;
 	}
 

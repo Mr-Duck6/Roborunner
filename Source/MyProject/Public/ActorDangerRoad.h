@@ -7,6 +7,8 @@
 #include "ActorBaseCar.h"
 #include "ActorDangerRoad.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(DangerRoadLog, Log, All);
+
 UENUM(BlueprintType)
 enum class ERoadSpeedType : uint8
 {
@@ -28,9 +30,6 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-
-	virtual void Tick(float DeltaTime) override;
-
 
 	UPROPERTY(Editanywhere,BlueprintReadWrite,Category = "Car")
 	TArray<TSubclassOf<AActorBaseCar>>AllBPCar;
@@ -64,5 +63,8 @@ private:
 	int32 CarsOnRoad;
 
 	FVector SpawnLocation;
+
+	int32 MinCarsOnRoad;
+	int32 MaxCarsOnRoad;
 
 };

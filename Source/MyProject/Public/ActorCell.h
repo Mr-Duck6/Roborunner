@@ -20,6 +20,7 @@ protected:
 public:	
 
 	bool Occupied;
+	bool IsPlayerHere;
 	FVector CellCenterLocation;
 
 	int32 CellID;

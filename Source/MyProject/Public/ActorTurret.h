@@ -26,9 +26,6 @@ public:
 
 	AActorTurret();
 
-protected:
-
-	virtual void Tick(float DeltaTime) override;
 
 public:
 

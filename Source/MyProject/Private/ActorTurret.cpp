@@ -25,12 +25,6 @@ AActorTurret::AActorTurret()
 
 }
 
-void AActorTurret::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-
-}
 
 void AActorTurret::BeginPlay()
 {
@@ -42,6 +36,8 @@ void AActorTurret::BeginPlay()
 	End = Start + (FVector::RightVector * TurretTraceDistance);
 
 	SetTurrelState(ETurretState::Search);
+
+	UE_LOG(TurretLog, Display, TEXT("Turret was spawned"));
 }
 
 void AActorTurret::SetTurrelState(ETurretState NewState)

@@ -6,6 +6,8 @@
 #include "ActorBaseRoad.h"
 #include "ActorTurretRoad.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(TurretRoad, Log, All);
+
 class AActorTurret;
 
 UCLASS()
@@ -22,8 +24,6 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-
-	virtual void Tick(float DeltaTime);
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
 	

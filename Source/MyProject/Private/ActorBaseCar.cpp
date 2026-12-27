@@ -30,18 +30,21 @@ void AActorBaseCar::BeginPlay()
 	TriggerBox->OnComponentBeginOverlap.AddDynamic(this, &AActorBaseCar::OnOverlapBegin);
 	TriggerBox->OnComponentEndOverlap.AddDynamic(this, &AActorBaseCar::OnOverlapEnd);
 
+	UE_LOG(CarLog, Log, TEXT("Car was spawned"));
 }
 
 void AActorBaseCar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	FVector NewLocation = GetActorLocation();//Move car
+	//Move car
+	FVector NewLocation = GetActorLocation();
 	NewLocation += CarMoveDirection * CarSpeed * DeltaTime;
 
 	bool bReachedEnd = false;
 
-	if (CarMoveDirection == FVector::RightVector)//Check end car position
+	//Check end car position
+	if (CarMoveDirection == FVector::RightVector)
 	{
 		bReachedEnd = NewLocation.Y >= EndY;
 	}
@@ -50,7 +53,8 @@ void AActorBaseCar::Tick(float DeltaTime)
 		bReachedEnd = NewLocation.Y <= EndY;
 	}
 
-	if (bReachedEnd)//Teleport car to start location
+	//Teleport car to start location
+	if (bReachedEnd)
 	{
 		NewLocation = StartLocation;
 	}
@@ -67,7 +71,7 @@ void AActorBaseCar::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* 
 		Player = Cast<APawnPlayer>((UGameplayStatics::GetActorOfClass(GetWorld(), APawnPlayer::StaticClass())));
 		if (Player && OtherActor == Player)
 		{
-			UE_LOG(CarLog, Display, TEXT("Trigger on"));
+			UE_LOG(CarLog, Display, TEXT("A car hit a player"));
 			Player->Death();
 		}
 	}
@@ -78,7 +82,7 @@ void AActorBaseCar::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Ot
 {
 	if (OtherActor && (OtherActor != this))
 	{
-		//UE_LOG(CarLog, Display, TEXT("Trigger out"));
+		//UE_LOG(CarLog, Display, TEXT("Player outside the car hitbox"));
 		return;
 	}
 }

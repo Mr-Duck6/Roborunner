@@ -2,11 +2,15 @@
 #include "ActorDangerRoad.h"
 #include "Kismet/GameplayStatics.h"
 
+DEFINE_LOG_CATEGORY(DangerRoadLog);
+
 AActorDangerRoad::AActorDangerRoad()
 {
 
 	PrimaryActorTick.bCanEverTick = false;
 
+    MinCarsOnRoad = 1;
+    MaxCarsOnRoad = 3;
 
 }
 
@@ -14,11 +18,13 @@ void AActorDangerRoad::BeginPlay()
 {
     Super::BeginPlay();
 
+    //Set parameters
     ChoiseRoadSpeed();
     RoadDirection = GetRandomDirection();
     CarsOnRoad = GetRandCarNums();
     GetCarsPosition();
 
+    //Spawn car
     for (int32 i = 0;i<CarsOnRoad;i++)
     {
         SpawnCar(i);
@@ -26,21 +32,20 @@ void AActorDangerRoad::BeginPlay()
 
 }
 
-void AActorDangerRoad::Tick(float DeltaTime)
-{
-
-
-}
-
+//Define road direction
 FVector AActorDangerRoad::GetRandomDirection()
 {
-    UE_LOG(RoadLog, Log, TEXT("Function GetRandomDirection called"));
-    return FMath::RandBool() ? FVector::LeftVector : FVector::RightVector;
+    UE_LOG(DangerRoadLog, Display, TEXT("Function GetRandomDirection called"));
+    FVector Direction =  FMath::RandBool() ? FVector::LeftVector : FVector::RightVector;
+    UE_LOG(DangerRoadLog, Display, TEXT("Road direction is: %s"), Direction == FVector::LeftVector ? TEXT("Left") : TEXT("Right"));
+
+    return Direction;
 }
 
+//Define road speed
 int32 AActorDangerRoad::ChoiseRoadSpeed()
 {
-    UE_LOG(RoadLog, Log, TEXT("Function ChoiseRoadSpeed called"));
+    UE_LOG(DangerRoadLog, Log, TEXT("Function ChoiseRoadSpeed called"));
     ERoadSpeedType RandSpeed = static_cast<ERoadSpeedType>(FMath::RandRange(0, 2));
 
     switch (RandSpeed)
@@ -61,13 +66,14 @@ int32 AActorDangerRoad::ChoiseRoadSpeed()
         RoadSpeed = LowSpeed;
         break;
     }
-    UE_LOG(RoadLog, Log, TEXT("Function ChoiseRoadSpeed called,RoadSpeed %i"), RoadSpeed);
+    UE_LOG(DangerRoadLog, Log, TEXT("RoadSpeed: %i, Road ID: %i"), RoadSpeed, RoadID);
     return RoadSpeed;
 }
 
+//Define model to spawn
 int32 AActorDangerRoad::ChoiseCarToSpawn()
 {
-    UE_LOG(RoadLog, Log, TEXT("Function ChoiseCarToSpawn called"));
+    UE_LOG(DangerRoadLog, Log, TEXT("Function ChoiseCarToSpawn called"));
     int32 RandCar = FMath::RandRange(0, AllBPCar.Num() - 1);
 
     if (AllBPCar.IsValidIndex(RandCar))
@@ -82,13 +88,16 @@ int32 AActorDangerRoad::ChoiseCarToSpawn()
     return -1;
 }
 
+//Define number cars on road
 int32 AActorDangerRoad::GetRandCarNums()
 {
-    UE_LOG(RoadLog, Display, TEXT("Function GetRandCarNums called"));
-    int32 CarNum = FMath::RandRange(1, 3);
+    UE_LOG(DangerRoadLog, Display, TEXT("Function GetRandCarNums called"));
+    int32 CarNum = FMath::RandRange(MinCarsOnRoad, MaxCarsOnRoad);
+    UE_LOG(DangerRoadLog, Log, TEXT("Cars on road: %i, Road ID: %i"), CarNum, RoadID);
     return CarNum;
 }
 
+//Define car spawn position on road
 void AActorDangerRoad::GetCarsPosition()
 {
     const TArray<int32> ReadyMadePositions = { -650, -750, -950, -1500 };
@@ -97,7 +106,8 @@ void AActorDangerRoad::GetCarsPosition()
 
     TArray<int32> AvailablePositions = ReadyMadePositions;
 
-    for (int32 i = AvailablePositions.Num() - 1; i > 0; --i)//Random position
+    //Set random position
+    for (int32 i = AvailablePositions.Num() - 1; i > 0; --i)
     {
         const int32 RandomIndex = FMath::RandRange(0, i);
         AvailablePositions.Swap(i, RandomIndex);
@@ -105,7 +115,7 @@ void AActorDangerRoad::GetCarsPosition()
 
         const int32 NumberOfCars = FMath::Min(CarsOnRoad, AvailablePositions.Num());
 
-    for (int32 i = 0; i < NumberOfCars; ++i)//Fill array
+    for (int32 i = 0; i < NumberOfCars; ++i)
     {
         CarPosition.Add(AvailablePositions[i]);
     }
@@ -113,11 +123,12 @@ void AActorDangerRoad::GetCarsPosition()
 
 void AActorDangerRoad::SpawnCar(int32 IndexPosition)
 {
-    UE_LOG(RoadLog, Log, TEXT("Function SpawnCar called"));
+    UE_LOG(DangerRoadLog, Log, TEXT("Function SpawnCar called"));
 
     FRotator SpawnRotator;
 
-    if (RoadDirection == FVector::RightVector)//Move from left to right or right to left
+    //Define car direction
+    if (RoadDirection == FVector::RightVector)
     {
         SpawnRotator = FRotator::ZeroRotator;
         SpawnLocation = GetActorLocation() + FVector(0,CarPosition[IndexPosition],50);
@@ -138,17 +149,18 @@ void AActorDangerRoad::SpawnCar(int32 IndexPosition)
                 NewCar->StartLocation = SpawnLocation;
                 NewCar->CarSpeed = RoadSpeed;
                 NewCar->CarMoveDirection = RoadDirection;
-                NewCar->EndY = GetActorLocation().Y +
-                    (RoadDirection.Y * 1400.f);
+                NewCar->EndY = GetActorLocation().Y + (RoadDirection.Y * 1400.f);
 
                 SpawnedCar.Add(NewCar);
+                UE_LOG(DangerRoadLog, Log, TEXT("Spawn car on road: %i"), RoadID);
             }
     }
 }
 
+//Delete all cars on the road
 void AActorDangerRoad::DeleteCar()
 {
-     UE_LOG(RoadLog, Log, TEXT("Function DeleteCar called"));
+     UE_LOG(DangerRoadLog, Log, TEXT("Function DeleteCar called"));
      for (AActorBaseCar* Car : SpawnedCar)
      {
          if (IsValid(Car))
@@ -157,6 +169,7 @@ void AActorDangerRoad::DeleteCar()
          }
      }
      SpawnedCar.Empty();
+     UE_LOG(DangerRoadLog, Log, TEXT("Deleted all cars on road: %i"), RoadID);
 }
 
 void AActorDangerRoad::EndPlay(const EEndPlayReason::Type EndPlayReason)

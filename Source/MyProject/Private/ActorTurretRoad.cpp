@@ -3,6 +3,8 @@
 #include "ActorTurretRoad.h"
 #include "ActorTurret.h"
 
+DEFINE_LOG_CATEGORY(TurretRoad);
+
 AActorTurretRoad::AActorTurretRoad()
 {
 	PrimaryActorTick.bCanEverTick = false;
@@ -13,13 +15,9 @@ void AActorTurretRoad::BeginPlay()
 {
 	Super::BeginPlay();
 	SpawnTurret();
-}
 
-void AActorTurretRoad::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
+	UE_LOG(TurretRoad, Log, TEXT("Turret road was spawned, road ID = %i"), RoadID);
 }
-
 
 void AActorTurretRoad::SpawnTurret()
 {

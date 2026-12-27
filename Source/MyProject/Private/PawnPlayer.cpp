@@ -71,13 +71,6 @@ void APawnPlayer::BeginPlay()
 
 }
 
-void APawnPlayer::EndPlay(const EEndPlayReason::Type EndPlayReason)
-{
-	Super::EndPlay(EndPlayReason);
-
-	GetWorldTimerManager().ClearTimer(PlayerCDHandle);
-}
-
 void APawnPlayer::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -377,4 +370,11 @@ void APawnPlayer::RecordInWPB()
 		UE_LOG(PlayerLog, Log, TEXT("New CurrentRecord is: %f"), CurrentRecord);
 		CurrentRecord = PlayerRoadLocation;
 	}
+}
+
+void APawnPlayer::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+
+	GetWorldTimerManager().ClearTimer(PlayerCDHandle);
 }

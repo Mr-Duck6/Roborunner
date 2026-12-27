@@ -34,7 +34,5 @@ private:
 
 	int32 MinPlatform = 6;
 	int32 MaxPlatform = 8;
-
-
 	
 };

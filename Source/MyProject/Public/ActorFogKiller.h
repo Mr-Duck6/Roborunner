@@ -51,6 +51,9 @@ public:
 	UPROPERTY()
 		APawnPlayer* PlayerRef;
 
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Moving fog")
+		bool MovingFog;
+
 private:
 	float BaseSpeed = 80;
 	const float MiddleSpeed = 150;

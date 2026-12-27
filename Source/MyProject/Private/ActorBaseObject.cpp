@@ -15,21 +15,5 @@ AActorBaseObject::AActorBaseObject()
     ObjectMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ObjectMesh"));
     ObjectMesh->SetupAttachment(Root);
 
-
-
-}
-
-
-void AActorBaseObject::BeginPlay()
-{
-	Super::BeginPlay();
-	
-}
-
-
-void AActorBaseObject::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
 }
 

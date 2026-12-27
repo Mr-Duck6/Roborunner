@@ -6,6 +6,8 @@
 #include "ActorBaseObject.h"
 #include "ActorSafeRoad.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(SafeRoadLog, Log, All);
+
 class USceneComponent;
 class UStaticMeshComponent;
 
@@ -23,8 +25,6 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-
-	virtual void Tick(float DeltaTime) override;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
 	TArray<TSubclassOf<AActorBaseObject>> AllBPObject;

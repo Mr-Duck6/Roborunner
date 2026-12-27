@@ -3,6 +3,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "ActorGeneratorMap.h"
 
+DEFINE_LOG_CATEGORY(SafeRoadLog);
 
 AActorSafeRoad::AActorSafeRoad()
 {
@@ -15,16 +16,12 @@ void AActorSafeRoad::BeginPlay()
 {
 	Super::BeginPlay();
 
+    UE_LOG(SafeRoadLog, Log, TEXT("Safe road was spawned, road ID = %i"), RoadID);
 	SpawnObject();
 
 }
 
-void AActorSafeRoad::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
-
+//Spawn objects on road
 void AActorSafeRoad::SpawnObject()
 {
     int32 LocalSpawnedCounter = 0;
@@ -36,13 +33,13 @@ void AActorSafeRoad::SpawnObject()
             return;
         }
 
-        bool bCreateObject = FMath::RandBool();//Spawn object?
+        bool bCreateObject = FMath::RandBool();
 
-        if (bCreateObject && IsValid(SpawnedCell[i]))//Spawn random object in random cell
+        if (bCreateObject && IsValid(SpawnedCell[i]))
         {
-            int32 SelectedIndex = ChoiceObjectToSpawn();//Choice random object to spawn
+            int32 SelectedIndex = ChoiceObjectToSpawn();
 
-            if (AllBPObject.IsValidIndex(SelectedIndex) && AllBPObject[SelectedIndex])//Spawn and setting parameters
+            if (AllBPObject.IsValidIndex(SelectedIndex) && AllBPObject[SelectedIndex])
             {
                 FVector SpawnLocation = SpawnedCell[i]->CellCenterLocation;
                 FRotator SpawnRotation = FRotator::ZeroRotator;
@@ -67,14 +64,15 @@ void AActorSafeRoad::DeleteObjects()
     {
         if (IsValid(Obj))
         {
-            UE_LOG(RoadLog, Log, TEXT("Delete object: %s"), *Obj->GetName());
+            UE_LOG(RoadLog, Log, TEXT("Delete object: %s, road ID = %i"), *Obj->GetName(), RoadID);
             Obj->Destroy();
         }
     }
     SpawnedObjects.Empty();
 }
 
-int32 AActorSafeRoad::ChoiceObjectToSpawn()//Choise object to spawn
+//Choise object to spawn
+int32 AActorSafeRoad::ChoiceObjectToSpawn()
 {
     if (AllBPObject.Num() == 0)
     {
@@ -82,7 +80,7 @@ int32 AActorSafeRoad::ChoiceObjectToSpawn()//Choise object to spawn
     }
 
 	ChoicedObject = FMath::RandRange(0, AllBPObject.Num() - 1);
-	UE_LOG(RoadLog, Log, TEXT("Choice object: %s"), *AllBPObject[ChoicedObject]->GetName());
+	UE_LOG(SafeRoadLog, Log, TEXT("Choice object: %s"), *AllBPObject[ChoicedObject]->GetName());
 	return ChoicedObject;
 }
 

@@ -35,20 +35,23 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 		TSubclassOf<AActorCell> CellBP;
+
 	TArray<AActorCell*> SpawnedCell;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Road parametrs")
+		int32 RoadID;
+
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
+
+protected:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Road parametrs")
+	ERoadType RoadType = ERoadType::BaseRoad;
+
+	const int32 RoadLenght = 11;
 
 	int32 CellStep;
 	int32 StartSpawn;
 	int32 EndSpawn;
-	
-	//Road parameters
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Road parametrs")
-		int32 RoadID;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Road parametrs")
-		ERoadType RoadType = ERoadType::BaseRoad;
-	const int32 RoadLenght = 11;
-
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
-
 
 };
