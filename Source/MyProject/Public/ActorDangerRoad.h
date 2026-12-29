@@ -29,6 +29,8 @@ protected:
 
 	virtual void BeginPlay() override;
 
+	virtual void GeneratCells() override;
+
 public:
 
 	UPROPERTY(Editanywhere,BlueprintReadWrite,Category = "Car")

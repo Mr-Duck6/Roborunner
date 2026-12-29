@@ -32,6 +32,40 @@ void AActorDangerRoad::BeginPlay()
 
 }
 
+void AActorDangerRoad::GeneratCells()
+{
+    FVector SpawnCellLocation = GetActorLocation() + FVector(0, StartSpawn, 0);
+
+    for (int i = 0; i < RoadLenght; i++)
+    {
+        FRotator SpawnRotation = FRotator::ZeroRotator;
+
+        AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(CellBP, SpawnCellLocation, SpawnRotation);
+
+        if (NewCell)
+        {
+            SpawnedCell.Add(NewCell);
+
+            //DrawDebugPoint(GetWorld(), SpawnCellLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
+
+            NewCell->CellID = i;
+
+            //Define edge cell
+            int32 MinEdgeCell = 2;
+            int32 MaxEdgeCell = 18;
+
+            if (NewCell->CellID <= MinEdgeCell || NewCell->CellID >= MaxEdgeCell)
+            {
+                NewCell->bOccupied = true;
+            }
+
+            UE_LOG(BaseRoadLog, Log, TEXT("Created cell in %s"), *SpawnCellLocation.ToString());
+            UE_LOG(BaseRoadLog, Log, TEXT("Cell id = %i"), NewCell->CellID);
+        }
+        SpawnCellLocation += FVector(0, CellStep, 0);
+    }
+}
+
 //Define road direction
 FVector AActorDangerRoad::GetRandomDirection()
 {

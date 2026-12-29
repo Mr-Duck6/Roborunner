@@ -30,9 +30,6 @@ protected:
 
 public:	
 
-	void GeneratCells();
-	void DeleteCells();
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 		TSubclassOf<AActorCell> CellBP;
 
@@ -41,25 +38,29 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Road parametrs")
 		int32 RoadID;
 
-		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Edge object")
-		TArray<TSubclassOf<AActorBaseObject>> EdgeObjects;
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
 
-protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Edage objects")
+	TArray<TSubclassOf<AActorBaseObject>> AllBPEdgeObjects;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Road parametrs")
 	ERoadType RoadType = ERoadType::BaseRoad;
 
-	const int32 RoadLenght = 20;
+protected:
 
 	int32 CellStep;
 	int32 StartSpawn;
 
+	const int32 RoadLenght = 20;
+
+	virtual void GeneratCells();
+	void DeleteCells();
+	
 	void SpawnEdgeObject();
 	void DeleteEdgeObjects();
 
 private:
-	TArray<AActorBaseObject*> SpawnedEdgeObjects;
 
+	TArray<AActorBaseObject*> SpawnedEdgeObjects;
 };

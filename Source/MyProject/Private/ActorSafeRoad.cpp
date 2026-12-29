@@ -28,6 +28,11 @@ void AActorSafeRoad::SpawnObject()
 
     for (int32 i = 0; i < SpawnedCell.Num(); i++)
     {
+        //Edge cell
+        if (SpawnedCell[i]->bEdgeCell)
+        {
+            return;
+        }
 
         //Is Limit achieved?
         if (LocalSpawnedCounter >= MaxObjectsInRow)
@@ -40,6 +45,7 @@ void AActorSafeRoad::SpawnObject()
         //Spawn object
         if (bCreateObject && IsValid(SpawnedCell[i]))
         {
+
             int32 SelectedIndex = ChoiceObjectToSpawn();
 
             if (AllBPObject.IsValidIndex(SelectedIndex) && AllBPObject[SelectedIndex])

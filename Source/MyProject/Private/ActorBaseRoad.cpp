@@ -1,5 +1,6 @@
 
 #include "ActorBaseRoad.h"
+#include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
 
 DEFINE_LOG_CATEGORY(BaseRoadLog);
@@ -20,13 +21,11 @@ AActorBaseRoad::AActorBaseRoad()
 	CellStep = 100;
 }
 
-
 void AActorBaseRoad::BeginPlay()
 {
 	Super::BeginPlay();
 
 	GeneratCells();
-	SpawnEdgeObject();
 
 	UE_LOG(BaseRoadLog, Display, TEXT("BaseRoad was spawned"));
 }
@@ -43,55 +42,28 @@ void AActorBaseRoad::GeneratCells()
 
 		if (NewCell)
 		{
-			UE_LOG(BaseRoadLog, Log, TEXT("Created cell in %s"), *SpawnLocation.ToString());
 			SpawnedCell.Add(NewCell);
+
 			//DrawDebugPoint(GetWorld(), SpawnLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
+
 			NewCell->CellID = i;
 
-			//Spawn edge object
-			AActorCell* CurretCell = NewCell;
+			//Define edge cell
+			int32 MinEdgeCell = 4;
+			int32 MaxEdgeCell = 15;
+
+			if (NewCell->CellID <= MinEdgeCell || NewCell->CellID >= MaxEdgeCell)
+			{
+				NewCell->bEdgeCell = true;
+				NewCell->bOccupied = true;
+			}
+
+			UE_LOG(BaseRoadLog, Log, TEXT("Created cell in %s"), *SpawnLocation.ToString());
+			UE_LOG(BaseRoadLog, Log, TEXT("Cell id = %i"), NewCell->CellID);
 		}
 		SpawnLocation += FVector(0, CellStep, 0);
 	}
-}
-
-void AActorBaseRoad::SpawnEdgeObject()
-{
-	UE_LOG(BaseRoadLog, Display, TEXT("Function SpawnEdgeObject called"));
-	for (AActorCell* Cell : SpawnedCell)
-	{
-		if (IsValid(Cell))
-		{
-			if (Cell->bEdgeCell)
-			{
-				FVector SpawnLocation = Cell->CellCenterLocation;
-				FRotator SpawnRotator = FRotator::ZeroRotator;
-
-				int32 SelectObject = FMath::RandRange(0, EdgeObjects.Num() - 1);
-
-				AActorBaseObject* EdgeObject = GetWorld()->SpawnActor<AActorBaseObject>(EdgeObjects[SelectObject], SpawnLocation, SpawnRotator);
-				if (EdgeObject)
-				{
-					UE_LOG(BaseRoadLog, Display, TEXT("Edge object spawn"));
-					Cell->bOccupied = true;
-					SpawnedEdgeObjects.Add(EdgeObject);
-				}
-			}
-		}
-	}
-}
-
-void AActorBaseRoad::DeleteEdgeObjects()
-{
-	UE_LOG(BaseRoadLog, Display, TEXT("Function DeleteEdgeObjects called"));
-	for (AActorBaseObject* Object : SpawnedEdgeObjects)
-	{
-		if (IsValid(Object))
-		{
-			Object->Destroy();
-		}
-	}
-	SpawnedCell.Empty();
+	SpawnEdgeObject();
 }
 
 void AActorBaseRoad::DeleteCells()
@@ -101,10 +73,47 @@ void AActorBaseRoad::DeleteCells()
 		if (IsValid(Cell))
 		{
 			//UE_LOG(RoadLog, Display, TEXT("Cell: %s has been destroyed"), *Cell->GetName());
+
 			Cell->Destroy();
 		}
 	}
 	SpawnedCell.Empty();
+}
+
+void AActorBaseRoad::SpawnEdgeObject()
+{
+
+	UE_LOG(BaseRoadLog, Display, TEXT("Function SpawnEdgeObject called"));
+	for (AActorCell* Cell : SpawnedCell)
+	{
+		//Difine object
+		int32 RandObject = FMath::RandRange(0, AllBPEdgeObjects.Num() - 1);
+
+		if (Cell->bEdgeCell)
+		{
+			FVector SpawnLocation = Cell->CellCenterLocation;
+			FRotator SpawnRotation = FRotator::ZeroRotator;
+
+			AActorBaseObject* EdgeObject = GetWorld()->SpawnActor<AActorBaseObject>(AllBPEdgeObjects[RandObject],SpawnLocation,SpawnRotation);
+			if (IsValid(EdgeObject))
+			{
+				SpawnedEdgeObjects.Add(EdgeObject);
+			}
+		}
+	}
+}
+
+//Delete edge objects on road
+void AActorBaseRoad::DeleteEdgeObjects()
+{
+	for (AActorBaseObject* Object : SpawnedEdgeObjects)
+	{
+		if (IsValid(Object))
+		{
+			Object->Destroy();
+		}
+	}
+	SpawnedEdgeObjects.Empty();
 }
 
 
@@ -112,6 +121,6 @@ void AActorBaseRoad::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
 
-	DeleteEdgeObjects();
 	DeleteCells();
+	DeleteEdgeObjects();
 }

@@ -6,9 +6,9 @@
 AActorCell::AActorCell()
 {
 	bOccupied = false;
+	bEdgeCell = false;
 	CellID = 0;
 	bIsPlayerHere = false;
-	bEdgeCell = false;
 }
 
 
