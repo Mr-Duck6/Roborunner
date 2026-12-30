@@ -36,13 +36,13 @@ void AActorDangerRoad::BeginPlay()
 
 void AActorDangerRoad::GeneratCells()
 {
-    FVector SpawnLocation = GetActorLocation() + FVector(0, StartSpawn, 0);
+    FVector SpawnCellLocation = GetActorLocation() + FVector(0, StartSpawn, 0);
 
     for (int i = 0; i < RoadLenght; i++)
     {
         FRotator SpawnRotation = FRotator::ZeroRotator;
 
-        AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[RoadBaseSeed[1]], SpawnLocation, SpawnRotation);
+        AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[RoadBaseSeed[1]], SpawnCellLocation, SpawnRotation);
 
         if (NewCell)
         {
@@ -54,6 +54,11 @@ void AActorDangerRoad::GeneratCells()
         }
         SpawnLocation += FVector(0, CellStep, 0);
     }
+}
+
+void AActorDangerRoad::FillSeedArray()
+{
+
 }
 
 //Define road direction

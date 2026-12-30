@@ -31,6 +31,8 @@ protected:
 
 	virtual void GeneratCells() override;
 
+	virtual void FillSeedArray() override;
+
 public:
 
 	UPROPERTY(Editanywhere,BlueprintReadWrite,Category = "Car")

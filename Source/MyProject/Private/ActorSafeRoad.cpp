@@ -20,6 +20,13 @@ void AActorSafeRoad::BeginPlay()
 
     UE_LOG(SafeRoadLog, Log, TEXT("Safe road was spawned, road ID = %i"), RoadID);
 
+    
+    FillSeedArray();
+    GeneratCells();
+}
+
+void AActorSafeRoad::FillSeedArray()
+{
     //Declide edges cell
     // 0 - edge cell, 1 - base cell, 2 - occupied
     for (int32 i = 0; i >= RoadLenght - 1; i++)
@@ -40,7 +47,7 @@ void AActorSafeRoad::BeginPlay()
                 RoadBaseSeed.Add(1);
             }
 
-            Num = FMath::RandRange(1,2);
+            Num = FMath::RandRange(1, 2);
 
             //Spawn occupied cell = increase counter
             if (Num == 1)
@@ -55,6 +62,5 @@ void AActorSafeRoad::BeginPlay()
             }
         }
     }
-
-    GeneratCells();
 }
+

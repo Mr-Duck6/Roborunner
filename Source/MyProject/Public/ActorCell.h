@@ -3,8 +3,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "ActorBaseRoad.h"
 #include "ActorCell.generated.h"
+
+class AAcotrBaseRoad;
 
 UCLASS()
 class MYPROJECT_API AActorCell : public AActor
@@ -19,8 +20,6 @@ public:
 	FVector CellCenterLocation;
 	int32 CellID;
 
-	UPROPERTY()
-	TObjectPtr<const AActorBaseRoad> RoadPtr;
 
 protected:
 

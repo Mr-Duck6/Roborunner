@@ -31,6 +31,6 @@ private:
 	void SpawnObject();
 	void DeleteObject();
 
-	TArray<AActorBaseObject> SpawnedObjects;
+	TArray<AActorBaseObject*> SpawnedObjects;
 	
 };

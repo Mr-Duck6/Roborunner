@@ -33,6 +33,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
 	int32 MaxObjectsInRow;
 
+	virtual void FillSeedArray() override;
+
 
 private:
 

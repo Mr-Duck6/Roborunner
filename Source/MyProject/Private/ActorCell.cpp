@@ -8,7 +8,6 @@ AActorCell::AActorCell()
 	bOccupied = false;
 	CellID = 0;
 
-	RoadPtr = nullptr;
 }
 
 

@@ -54,5 +54,6 @@ protected:
 	TArray<int32> RoadBaseSeed;
 
 	virtual void GeneratCells();
+	virtual void FillSeedArray();
 	void DeleteCells();
 };

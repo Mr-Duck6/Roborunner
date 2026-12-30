@@ -25,6 +25,8 @@ protected:
 
 	virtual void GeneratCells() override;
 
+	virtual void FillSeedArray() override;
+
 public:
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);

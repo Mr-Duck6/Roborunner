@@ -30,20 +30,7 @@ void AActorBaseRoad::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	//Declide edges cell
-	// 0 - edge cell, 1 - base cell
-	for (int32 i = 0; i >= RoadLenght - 1; i++)
-	{
-		if (i <= 5 || i >= 15)
-		{
-			RoadBaseSeed.Add(0);
-		}
-		else
-		{
-			RoadBaseSeed.Add(1);
-		}
-	}
-
+	FillSeedArray();
 	GeneratCells();
 
 	UE_LOG(BaseRoadLog, Display, TEXT("BaseRoad was spawned"));
@@ -68,6 +55,23 @@ void AActorBaseRoad::GeneratCells()
 
 		}
 		SpawnLocation += FVector(0, CellStep, 0);
+	}
+}
+
+void AActorBaseRoad::FillSeedArray()
+{
+	//Declide edges cell
+	// 0 - edge cell, 1 - base cell
+	for (int32 i = 0; i >= RoadLenght - 1; i++)
+	{
+		if (i <= 5 || i >= 15)
+		{
+			RoadBaseSeed.Add(0);
+		}
+		else
+		{
+			RoadBaseSeed.Add(1);
+		}
 	}
 }
 
