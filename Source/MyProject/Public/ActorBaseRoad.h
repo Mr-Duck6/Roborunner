@@ -5,7 +5,6 @@
 #include "GameFramework/Actor.h"
 #include "ActorCell.h"
 #include "RoadTypes.h"
-#include "ActorBaseObject.h"
 #include "ActorBaseRoad.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(BaseRoadLog, Log, All);
@@ -30,19 +29,14 @@ protected:
 
 public:	
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
-		TSubclassOf<AActorCell> CellBP;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cell to spawn")
+	TArray<TSubclassOf<AActorCell>> AllCellToSpawn;
 
 	TArray<AActorCell*> SpawnedCell;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Road parametrs")
 		int32 RoadID;
 
-
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Edage objects")
-	TArray<TSubclassOf<AActorBaseObject>> AllBPEdgeObjects;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Road parametrs")
 	ERoadType RoadType = ERoadType::BaseRoad;
@@ -52,15 +46,13 @@ protected:
 	int32 CellStep;
 	int32 StartSpawn;
 
+	int32 FirstEdgeQuantity;
+	int32 EndEdgeQuantity;
+
 	const int32 RoadLenght = 20;
+
+	TArray<int32> RoadBaseSeed;
 
 	virtual void GeneratCells();
 	void DeleteCells();
-	
-	void SpawnEdgeObject();
-	void DeleteEdgeObjects();
-
-private:
-
-	TArray<AActorBaseObject*> SpawnedEdgeObjects;
 };

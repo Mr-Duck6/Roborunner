@@ -9,7 +9,9 @@ AActorSafeRoad::AActorSafeRoad()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	SpawnedObjectsCounter = 0;
+    MaxObjectsInRow = 3;
+
+    SpawnedObjectsCounter = 0;
 }
 
 void AActorSafeRoad::BeginPlay()
@@ -17,86 +19,42 @@ void AActorSafeRoad::BeginPlay()
 	Super::BeginPlay();
 
     UE_LOG(SafeRoadLog, Log, TEXT("Safe road was spawned, road ID = %i"), RoadID);
-	SpawnObject();
 
-}
-
-//Spawn objects on road
-void AActorSafeRoad::SpawnObject()
-{
-    int32 LocalSpawnedCounter = 0;
-
-    for (int32 i = 0; i < SpawnedCell.Num(); i++)
+    //Declide edges cell
+    // 0 - edge cell, 1 - base cell, 2 - occupied
+    for (int32 i = 0; i >= RoadLenght - 1; i++)
     {
-        //Edge cell
-        if (SpawnedCell[i]->bEdgeCell)
+        int32 Num;
+
+        //First cell
+        if (i <= 5 || i >= 15)
         {
-            return;
+            RoadBaseSeed.Add(0);
         }
-
-        //Is Limit achieved?
-        if (LocalSpawnedCounter >= MaxObjectsInRow)
+        else
         {
-            return;
-        }
-
-        bool bCreateObject = FMath::RandBool();
-
-        //Spawn object
-        if (bCreateObject && IsValid(SpawnedCell[i]))
-        {
-
-            int32 SelectedIndex = ChoiceObjectToSpawn();
-
-            if (AllBPObject.IsValidIndex(SelectedIndex) && AllBPObject[SelectedIndex])
+            //Limit
+            if (SpawnedObjectsCounter >= MaxObjectsInRow)
             {
-                FVector SpawnLocation = SpawnedCell[i]->CellCenterLocation;
-                FRotator SpawnRotation = FRotator::ZeroRotator;
+                Num = 1;
+                RoadBaseSeed.Add(1);
+            }
 
-                AActorBaseObject* NewObject = GetWorld()->SpawnActor<AActorBaseObject>(
-                    AllBPObject[SelectedIndex], SpawnLocation, SpawnRotation);
+            Num = FMath::RandRange(1,2);
 
-                if (NewObject)
-                {
-                    SpawnedObjects.Add(NewObject);
-                    SpawnedCell[i]->bOccupied = true;
-                    LocalSpawnedCounter++;
-                }
+            //Spawn occupied cell = increase counter
+            if (Num == 1)
+            {
+                RoadBaseSeed.Add(1);
+            }
+
+            if (Num == 2)
+            {
+                SpawnedObjectsCounter++;
+                RoadBaseSeed.Add(2);
             }
         }
     }
-}
 
-void AActorSafeRoad::DeleteObjects()
-{
-    for (AActorBaseObject* Obj : SpawnedObjects)
-    {
-        if (IsValid(Obj))
-        {
-            UE_LOG(SafeRoadLog, Log, TEXT("Delete object: %s,"), *Obj->GetName());
-            Obj->Destroy();
-        }
-    }
-    SpawnedObjects.Empty();
-}
-
-//Choise object to spawn
-int32 AActorSafeRoad::ChoiceObjectToSpawn()
-{
-    if (AllBPObject.Num() == 0)
-    {
-        return INDEX_NONE;
-    }
-
-	ChoicedObject = FMath::RandRange(0, AllBPObject.Num() - 1);
-	UE_LOG(SafeRoadLog, Log, TEXT("Choice object: %s"), *AllBPObject[ChoicedObject]->GetName());
-	return ChoicedObject;
-}
-
-void AActorSafeRoad::EndPlay(const EEndPlayReason::Type EndPlayReason)
-{
-	Super::EndPlay(EndPlayReason);
-
-	DeleteObjects();
-
+    GeneratCells();
 }
