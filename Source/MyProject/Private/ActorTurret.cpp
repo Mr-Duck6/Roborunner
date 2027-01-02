@@ -30,6 +30,8 @@ void AActorTurret::BeginPlay()
 {
 	Super::BeginPlay();
 
+	UE_LOG(TurretLog, Display, TEXT("Turret was spawned"));
+
 	Player = Cast<APawnPlayer>(UGameplayStatics::GetPlayerPawn(GetWorld(),0));
 
 	Start = GetActorLocation() + FVector(0, 0, ZCordinate);
@@ -37,7 +39,6 @@ void AActorTurret::BeginPlay()
 
 	SetTurrelState(ETurretState::Search);
 
-	UE_LOG(TurretLog, Display, TEXT("Turret was spawned"));
 }
 
 void AActorTurret::SetTurrelState(ETurretState NewState)
@@ -85,7 +86,6 @@ void AActorTurret::SetTurrelState(ETurretState NewState)
 
 void AActorTurret::Search()
 {
-	//UE_LOG(TurretLog, Display, TEXT("Function Search called"));
 	if (!IsValid(Player)) return;
 
 	DrawDebugLine(GetWorld(),Start,End,FColor::Green,false,1.f,0,2.f);
@@ -153,7 +153,6 @@ void AActorTurret::Shoot()
 
 void AActorTurret::Reloading()
 {
-	UE_LOG(TurretLog, Display, TEXT("Function Reloading called"));
 	SetTurrelState(ETurretState::Reloading);
 }
 

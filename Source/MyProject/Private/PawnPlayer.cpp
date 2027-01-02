@@ -12,10 +12,9 @@ DEFINE_LOG_CATEGORY(PlayerLog);
 
 APawnPlayer::APawnPlayer()
 {
-	PrimaryActorTick.bCanEverTick = true;
 
 	PlayerRoadLocation = 0;
-	PlayerCellLocation = 5;
+	PlayerCellLocation = 10;
 
 	CoolDown = 0.25f;
 
@@ -49,7 +48,7 @@ void APawnPlayer::BeginPlay()
 		CachedMapGenerator->SpawnedRoad[0] &&
 		CachedMapGenerator->SpawnedRoad[0]->SpawnedCell.IsValidIndex(6))
 	{
-		auto CurrentCell = CachedMapGenerator->SpawnedRoad[0]->SpawnedCell[6];
+		auto CurrentCell = CachedMapGenerator->SpawnedRoad[PlayerRoadLocation]->SpawnedCell[PlayerCellLocation];
 		if (CurrentCell)
 		{
 			//Set start position
@@ -68,12 +67,6 @@ void APawnPlayer::BeginPlay()
 	{
 		MaxRecord = GI->CurrentSave->PlayerRecord;
 	}
-
-}
-
-void APawnPlayer::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 
 }
 
@@ -168,6 +161,12 @@ void APawnPlayer::MoveBackward()
 
 	//Check CD
 	if (!CheckCoolDown())
+	{
+		return;
+	}
+
+	//Out of bounds
+	if (PlayerRoadLocation -1 < 0)
 	{
 		return;
 	}

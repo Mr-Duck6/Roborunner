@@ -7,66 +7,99 @@ DEFINE_LOG_CATEGORY(TurretRoadLog);
 
 AActorTurretRoad::AActorTurretRoad()
 {
-	PrimaryActorTick.bCanEverTick = false;
 
 }
 
 void AActorTurretRoad::BeginPlay()
 {
 	Super::BeginPlay();
-	SpawnTurret();
 
-	UE_LOG(TurretRoadLog, Log, TEXT("Turret road was spawned, road ID = %i"), RoadID);
+	FillSeedArray();
+
+	UE_LOG(TurretRoadLog, Log, TEXT("Turret road was spawned"));
 }
 
 void AActorTurretRoad::GeneratCells()
 {
-	FVector SpawnLocation = GetActorLocation() + FVector(0, StartSpawn, 0);
+	FVector SpawnLocation = GetActorLocation() + FVector(0, YStartSpawnLocation, 0);
 
-	for (int i = 0; i < RoadLenght; i++)
+	for (int32 i = 0; i < RoadLenght; i++)
 	{
-		FRotator SpawnRotation = FRotator::ZeroRotator;
+		if (!CellSeed.IsValidIndex(i))
+		{
+			UE_LOG(TurretRoadLog, Error,TEXT("Invalid RoadBaseSeed index: %d"), i);
+			continue;
+		}
 
-		AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(CellBP, SpawnLocation, SpawnRotation);
+		int32 CellType = CellSeed[i];
 
-		if (NewCell)
+		if (!AllCellToSpawn.IsValidIndex(CellType))
+		{
+			UE_LOG(TurretRoadLog, Error,TEXT("Invalid AllCellToSpawn index: %d"), CellType);
+			continue;
+		}
+
+		AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[CellType],
+			SpawnLocation,FRotator::ZeroRotator);
+
+		if (IsValid(NewCell))
 		{
 			SpawnedCell.Add(NewCell);
-
-			//DrawDebugPoint(GetWorld(), SpawnLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
-
 			NewCell->CellID = i;
-
-			//Define edge cell
-			int32 MinEdgeCell = 3;
-			int32 MaxEdgeCell = 16;
-
-			if (NewCell->CellID <= MinEdgeCell || NewCell->CellID >= MaxEdgeCell)
-			{
-				NewCell->bEdgeCell = true;
-				NewCell->bOccupied = true;
-			}
-
-			UE_LOG(BaseRoadLog, Log, TEXT("Created cell in %s"), *SpawnLocation.ToString());
-			UE_LOG(BaseRoadLog, Log, TEXT("Cell id = %i"), NewCell->CellID);
 		}
+
 		SpawnLocation += FVector(0, CellStep, 0);
 	}
-	SpawnEdgeObject();
+
+	SpawnTurret();
+}
+
+void AActorTurretRoad::FillSeedArray()
+{
+	CellSeed.Empty();
+
+	for (int32 i = 0; i < RoadLenght; i++)
+	{
+		if (i <= 3 || i >= 16)
+		{
+			CellSeed.Add(0);
+		}
+		else
+		{
+			CellSeed.Add(1);
+		}
+	}
+
+	GeneratCells();
 }
 
 void AActorTurretRoad::SpawnTurret()
 {
-	UE_LOG(TurretRoadLog, Display, TEXT("Function SpawnTurret called"));
-	FVector SpawnLocation = GetActorLocation() - FVector(0, 600, 0);
-	FRotator SpawnRotation = FRotator::ZeroRotator;
+	UE_LOG(TurretRoadLog, Display, TEXT("TurretRoad spawing turret..."));
 
-	Turret = GetWorld()->SpawnActor<AActorTurret>(TurretBP,SpawnLocation,SpawnRotation);
+
+	if (!SpawnedCell.IsValidIndex(4))
+	{
+		UE_LOG(TurretRoadLog, Error,TEXT("Cannot spawn turret: cell index 4 is invalid"));
+		return;
+	}
+
+	if (!IsValid(TurretBP))
+	{
+		UE_LOG(TurretRoadLog, Error,TEXT("TurretBP is not assigned"));
+		return;
+	}
+
+	FVector SpawnLocation = SpawnedCell[4]->CellCenterLocation;
+
+	SpawnedCell[4]->bOccupied = true;
+
+	Turret = GetWorld()->SpawnActor<AActorTurret>(TurretBP,SpawnLocation,
+		FRotator::ZeroRotator);
 }
 
-void AActorTurretRoad::DeleteTurret()
+void AActorTurretRoad::DeleteTurretInRoad()
 {
-	UE_LOG(TurretRoadLog, Display, TEXT("Function DeleteTurret called"));
 	if (IsValid(Turret))
 	{
 		Turret->Destroy();
@@ -77,5 +110,5 @@ void AActorTurretRoad::DeleteTurret()
 void AActorTurretRoad::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
-	DeleteTurret();
+	DeleteTurretInRoad();
 }

@@ -12,12 +12,16 @@ AActorGeneratorMap::AActorGeneratorMap()
 
 	SpawnRoadLocation = GetActorLocation();
 
+	StartSafeZone = 5;
+
 	NextRoadID = 0;
 
 	ChoicedRoadName = "SafeRoad";
 
 	StartSpawnThreshold = 15;
 	NextTriggerLocation = StartSpawnThreshold;
+
+	FirtsRoadCounter = 0;
 }
 
 void AActorGeneratorMap::BeginPlay()
@@ -44,7 +48,6 @@ void AActorGeneratorMap::BeginPlay()
 	{
 		SpawnRoad();
 	}
-
 }
 
 void AActorGeneratorMap::Tick(float DeltaTime)
@@ -57,17 +60,6 @@ void AActorGeneratorMap::Tick(float DeltaTime)
 //Spawn one road
 void AActorGeneratorMap::SpawnRoad()
 {
-	UE_LOG(GeneratorMapLog, Display, TEXT("Function SpawnRoad called"));
-
-	//Check firsts road
-	if (FirstRoadsCounter < FirstRoads)
-	{
-		UE_LOG(GeneratorMapLog, Log, TEXT("First road: %i spawn"),FirstRoadsCounter);
-		FirstRoadsCounter++;
-		SpawnFirstRoad();
-		return;
-	}
-
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 
 	ChoiceRoadToSpawn();
@@ -116,6 +108,20 @@ void AActorGeneratorMap::DeleteRoad()
 FName AActorGeneratorMap::ChoiceRoadToSpawn()
 {
 	UE_LOG(GeneratorMapLog, Display, TEXT("Function ChoiceRoadToSpawn called"));
+
+	if (FirtsRoadCounter <= StartSafeZone) //Spawn safe zone 
+	{
+		UE_LOG(GeneratorMapLog, Display, TEXT("Spawn first road for safe zone"));
+
+		TSubclassOf<AActorBaseRoad> FoundRoad = nullptr;
+		if (TSubclassOf<AActorBaseRoad>* FoundRoadPtr = AllBPRoads.Find(TEXT("BaseRoad")))
+		{
+			FoundRoad = *FoundRoadPtr;
+			ChoicedRoadName = "BaseRoad";
+			FirtsRoadCounter++;
+			return ChoicedRoadName;
+		}
+	}
 
 	//Chance sum
 	int32 ChanceSum = 0;
@@ -171,33 +177,21 @@ FName AActorGeneratorMap::ChoiceRoadToSpawn()
 	return ChoicedRoadName;
 }
 
-void AActorGeneratorMap::SpawnFirstRoad()
-{
-	UE_LOG(GeneratorMapLog, Display, TEXT("Function SpawnFirstRoad called"));
-	FRotator SpawnRotation = FRotator::ZeroRotator;
-	if (IsValid(FirstRoadBP))
-	{
-		AActorBaseRoad* NewRoad = GetWorld()->SpawnActor<AActorBaseRoad>(FirstRoadBP, SpawnRoadLocation, SpawnRotation);
-		if (NewRoad)
-		{
-			NewRoad->RoadID = NextRoadID;
-			NextRoadID++;
-
-				SpawnedRoad.Add(NewRoad);
-				SpawnRoadLocation += StepToSpawn;
-				NewRoad->RoadID++;
-		}
-	}
-}
-
 void AActorGeneratorMap::PlayerProgression()
 {
+	if (!IsValid(Player))
+	{
+		Player = Cast<APawnPlayer>(UGameplayStatics::GetActorOfClass(GetWorld(), APawnPlayer::StaticClass()));
+		if (!IsValid(Player))
+		{
+			return;
+		}
+	}
+
 	if (Player->PlayerRoadLocation >= NextTriggerLocation)
 	{
-		UE_LOG(GeneratorMapLog, Warning,
-			TEXT("Player Location: %d | Next Trigger: %d"),
-			Player->PlayerRoadLocation,
-			NextTriggerLocation);
+		UE_LOG(GeneratorMapLog, Warning,TEXT("Player Location: %d | Next Trigger: %d"),
+			Player->PlayerRoadLocation,NextTriggerLocation);
 
 		SpawnRoad();
 		DeleteRoad();

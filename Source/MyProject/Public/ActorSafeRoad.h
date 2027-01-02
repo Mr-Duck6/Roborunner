@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "ActorBaseRoad.h"
 #include "ActorBaseObject.h"
+
 #include "ActorSafeRoad.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(SafeRoadLog, Log, All);
@@ -26,22 +27,17 @@ protected:
 
 public:
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
-	TArray<TSubclassOf<AActorBaseObject>> AllBPObject;
-
-	TArray<AActorBaseObject*> SpawnedObjects;
-
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Object to spawn")
+	TArray<TSubclassOf<AActorBaseObject>> AllObject_BP;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
-	int32 MaxObjectsInRow = 3;
+	int32 MaxObjectsInRow;
+
+	virtual void FillSeedArray() override;
 
 
 private:
-	void SpawnObject();
-	void DeleteObjects();
-	int32 ChoiceObjectToSpawn();
 
-	int32 ChoicedObject;
 	int32 SpawnedObjectsCounter;
+
 };

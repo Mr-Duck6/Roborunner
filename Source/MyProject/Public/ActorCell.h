@@ -5,6 +5,10 @@
 #include "GameFramework/Actor.h"
 #include "ActorCell.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(BaseCellLog, Log, All);
+
+class AAcotrBaseRoad;
+
 UCLASS()
 class MYPROJECT_API AActorCell : public AActor
 {
@@ -13,18 +17,14 @@ class MYPROJECT_API AActorCell : public AActor
 public:	
 	AActorCell();
 
+	bool bOccupied;
+
+	FVector CellCenterLocation;
+	int32 CellID;
+
+
 protected:
 
 	virtual void BeginPlay() override;
-
-public:	
-
-	bool bOccupied;
-	bool bIsPlayerHere;
-	bool bEdgeCell;
-	FVector CellCenterLocation;
-
-	int32 CellID;
-	int32 CellRoadID;
 
 };

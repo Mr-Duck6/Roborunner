@@ -5,7 +5,6 @@
 #include "GameFramework/Actor.h"
 #include "ActorBaseRoad.h"
 #include "PawnPlayer.h"
-#include "ActorBaseObject.h"
 #include "RoadChanceDataAsset.h"
 #include "ActorGeneratorMap.generated.h"
 
@@ -27,6 +26,7 @@ protected:
 public:	
 
 	virtual void Tick(float DeltaTime) override;
+
 	void PlayerProgression();
 
 	FName ChoicedRoadName;
@@ -34,33 +34,33 @@ public:
 	void SpawnRoad();
 	void DeleteRoad();
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "All BP road for spawn")
 		TMap<FName,TSubclassOf<AActorBaseRoad>> AllBPRoads;
 
-	TSoftClassPtr<AActorBaseRoad> BaseRoad;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spawning")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spawned road")
 		TArray<AActorBaseRoad*> SpawnedRoad;
 
-	UPROPERTY(EditAnywhere, Category = "Map Generation")
+	UPROPERTY(EditAnywhere, Category = "Start spawn threshold")
 		int32 StartSpawnThreshold;
 
 	AActorBaseRoad* GetRoadByID(int32 TargetID);
+
 	int32 NextRoadID;
 	int32 NextTriggerLocation;
 	int32 CurrentPlayerLocation;
-	
-	//First road
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawning")
-		TSubclassOf<AActorBaseRoad> FirstRoadBP;
 
 	//Pointer for Road chance DA
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+		UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Data base for road chance")
 		TObjectPtr<URoadChanceDataAsset> RoadChanceDAPtr;
 
+		UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start safe zone (num)")
+		int32 StartSafeZone;
+
 private:
+
 	FName ChoiceRoadToSpawn();
 	FName ChoicedRoad;
+
 	const int32 InitialQuantityRoad = 50;
 	FVector SpawnRoadLocation;
 
@@ -72,15 +72,11 @@ private:
 	int32 DangerRoadCounter;
 	int32 TurretRoadCounter;
 
-
-	//First road
-	int32 FirstRoadsCounter;
-	const int32 FirstRoads = 5;
-	void SpawnFirstRoad();
-
 	const FVector StepToSpawn = { 100, 0, 0 };
 
 	UPROPERTY()
 	TObjectPtr<APawnPlayer> Player;
+
+	int32 FirtsRoadCounter;
 
 };
