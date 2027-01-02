@@ -8,8 +8,6 @@ DEFINE_LOG_CATEGORY(BaseRoadLog);
 AActorBaseRoad::AActorBaseRoad()
 {
 
-	PrimaryActorTick.bCanEverTick = false;
-
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
 
@@ -17,72 +15,77 @@ AActorBaseRoad::AActorBaseRoad()
 	BaseRoadMesh->SetupAttachment(RootComponent);
 
 	RoadID = 0;
-	StartSpawn = -1000;
+	YStartSpawnLocation = -1000;
 	CellStep = 100;
 
 	FirstEdgeQuantity = 5;
 	EndEdgeQuantity = 15;
 
-	RoadBaseSeed.Reserve(RoadLenght);
+	CellSeed.Reserve(RoadLenght);
 }
 
 void AActorBaseRoad::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	FillSeedArray();
-	GeneratCells();
-
 	UE_LOG(BaseRoadLog, Display, TEXT("BaseRoad was spawned"));
+	FillSeedArray();
 }
 
 void AActorBaseRoad::GeneratCells()
 {
-	FVector SpawnLocation = GetActorLocation() + FVector(0, StartSpawn, 0);
+	FVector SpawnRoadLocation = GetActorLocation() + FVector(0, YStartSpawnLocation, 0);
 
-	for (int i = 0; i < RoadLenght; i++)
+	for (int32 i = 0; i < RoadLenght; i++)
 	{
-		FRotator SpawnRotation = FRotator::ZeroRotator;
+		FRotator SpawnRoadRotation = FRotator::ZeroRotator;
 
-		AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[RoadBaseSeed[i]], SpawnLocation, SpawnRotation);
+		int32 CellType = CellSeed[i];
+
+		if (!AllCellToSpawn.IsValidIndex(CellType))
+		{
+			UE_LOG(BaseRoadLog,Error,TEXT("Invalid CellType: %d"), CellType);
+			continue;
+		}
+
+		AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[CellType],
+			SpawnRoadLocation, SpawnRoadRotation);
 
 		if (NewCell)
 		{
 			SpawnedCell.Add(NewCell);
-			//DrawDebugPoint(GetWorld(), SpawnLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
 
 			NewCell->CellID = i;
 
 		}
-		SpawnLocation += FVector(0, CellStep, 0);
+		SpawnRoadLocation += FVector(0, CellStep, 0);
 	}
 }
 
 void AActorBaseRoad::FillSeedArray()
 {
-	//Declide edges cell
-	// 0 - edge cell, 1 - base cell
-	for (int32 i = 0; i >= RoadLenght - 1; i++)
+	//Decide edge cells
+	for (int32 i = 0; i < RoadLenght; i++)
 	{
-		if (i <= 5 || i >= 15)
+		if (i <= 5 || i >= 15)//Spawn edge cell
 		{
-			RoadBaseSeed.Add(0);
+			CellSeed.Add(0);
 		}
-		else
+		else//Spawn base cell
 		{
-			RoadBaseSeed.Add(1);
+			CellSeed.Add(1);
 		}
 	}
+
+	GeneratCells();
 }
 
-void AActorBaseRoad::DeleteCells()
+void AActorBaseRoad::DeleteCellsInRoad()
 {
 	for (AActorCell* Cell : SpawnedCell)
 	{
 		if (IsValid(Cell))
 		{
-			//UE_LOG(RoadLog, Display, TEXT("Cell: %s has been destroyed"), *Cell->GetName());
-
 			Cell->Destroy();
 		}
 	}
@@ -96,5 +99,5 @@ void AActorBaseRoad::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
 
-	DeleteCells();
+	DeleteCellsInRoad();
 }

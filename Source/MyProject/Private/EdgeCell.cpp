@@ -9,7 +9,6 @@ AEdgeCell::AEdgeCell()
 {
 	bOccupied = true;
 
-	ObjectPtr = nullptr;
 }
 
 void AEdgeCell::BeginPlay()
@@ -17,6 +16,9 @@ void AEdgeCell::BeginPlay()
 	Super::BeginPlay();
 
 	SpawnObject();
+
+	DrawDebugPoint(GetWorld(), CellCenterLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
+
 }
 
 void AEdgeCell::SpawnObject()
@@ -25,6 +27,11 @@ void AEdgeCell::SpawnObject()
 	FRotator SpawnRotator = FRotator::ZeroRotator;
 
 	int32 ObjectToSpawn = FMath::RandRange(0, BP_AllObjects.Num() - 1);
+
+	if (!BP_AllObjects[ObjectToSpawn])
+	{
+		return;
+	}
 
 	AActorBaseObject* Object = GetWorld()->SpawnActor<AActorBaseObject>(BP_AllObjects[ObjectToSpawn], SpawnLocation, SpawnRotator);
 

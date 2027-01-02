@@ -6,21 +6,22 @@ AOccupiedCell::AOccupiedCell()
 {
 
 	bOccupied = true;
-
-	ObjectPtr = nullptr;
 }
 
 void AOccupiedCell::BeginPlay()
 {
 	Super::BeginPlay();
 
+	DrawDebugPoint(GetWorld(), CellCenterLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
 	CreateObject();
 
 }
 
 void AOccupiedCell::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	DeleteAllObjects();
+	Super::EndPlay(EndPlayReason);
+
+	DeleteCellObjects();
 }
 
 int32 AOccupiedCell::ChoiceObjectToSpawn()
@@ -61,19 +62,18 @@ void AOccupiedCell::CreateObject()
 
 	if (Object)
 	{
-		SpawnedObjects.Add(Object);
+		SpawnedObject.Add(Object);
 	}
 }
 
-void  AOccupiedCell::DeleteAllObjects()
+void AOccupiedCell::DeleteCellObjects()
 {
-	for (AActorBaseObject* Object : SpawnedObjects)
+	for (AActorBaseObject* Object : SpawnedObject)
 	{
 		if (IsValid(Object))
 		{
 			Object->Destroy();
 		}
 	}
-	SpawnedObjects.Empty();
+	SpawnedObject.Empty();
 }
-

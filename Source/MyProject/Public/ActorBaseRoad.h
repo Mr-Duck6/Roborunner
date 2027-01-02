@@ -43,17 +43,17 @@ public:
 
 protected:
 
+	int32 YStartSpawnLocation;
 	int32 CellStep;
-	int32 StartSpawn;
 
 	int32 FirstEdgeQuantity;
 	int32 EndEdgeQuantity;
 
 	const int32 RoadLenght = 20;
 
-	TArray<int32> RoadBaseSeed;
+	TArray<int32> CellSeed;
 
-	virtual void GeneratCells();
 	virtual void FillSeedArray();
-	void DeleteCells();
+	virtual void GeneratCells();
+	void DeleteCellsInRoad();
 };

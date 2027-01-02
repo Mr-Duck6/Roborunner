@@ -15,10 +15,9 @@ class MYPROJECT_API AEdgeCell : public AActorCell
 public:
 	AEdgeCell();
 
-	TObjectPtr<const AActorBaseObject> ObjectPtr;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Object to spawn")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Objects to spawn")
 	TArray<TSubclassOf<AActorBaseObject>> BP_AllObjects;
+
 
 protected:
 
@@ -26,11 +25,11 @@ protected:
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
 
+
 private:
 
+	TArray<AActorBaseObject*> SpawnedObjects;
 	void SpawnObject();
 	void DeleteObject();
-
-	TArray<AActorBaseObject*> SpawnedObjects;
 	
 };

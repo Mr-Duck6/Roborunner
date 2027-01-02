@@ -14,9 +14,7 @@ class MYPROJECT_API AOccupiedCell : public AActorCell
 public:
 	AOccupiedCell();
 
-	TObjectPtr<const AActorBaseObject> ObjectPtr;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Objet to sapwn")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Objets to sapwn")
 	TArray<TSubclassOf<AActorBaseObject>> AllObjectToSpawn_BP;
 
 protected:
@@ -29,7 +27,7 @@ private:
 
 	int32 ChoiceObjectToSpawn();
 	void CreateObject();
-	void DeleteAllObjects();
-	TArray<AActorBaseObject*> SpawnedObjects;
+	void DeleteCellObjects();
+	TArray<AActorBaseObject*> SpawnedObject;
 	
 };

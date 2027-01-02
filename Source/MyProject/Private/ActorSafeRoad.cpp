@@ -22,45 +22,37 @@ void AActorSafeRoad::BeginPlay()
 
     
     FillSeedArray();
-    GeneratCells();
 }
 
 void AActorSafeRoad::FillSeedArray()
 {
-    //Declide edges cell
-    // 0 - edge cell, 1 - base cell, 2 - occupied
-    for (int32 i = 0; i >= RoadLenght - 1; i++)
+    CellSeed.Empty();
+    SpawnedObjectsCounter = 0;
+
+    for (int32 i = 0; i < RoadLenght; i++)
     {
-        int32 Num;
-
-        //First cell
-        if (i <= 5 || i >= 15)
+        // Edge cells
+        if (i <= FirstEdgeQuantity || i >= EndEdgeQuantity)
         {
-            RoadBaseSeed.Add(0);
+            CellSeed.Add(0);
+            continue;
         }
-        else
-        {
-            //Limit
-            if (SpawnedObjectsCounter >= MaxObjectsInRow)
-            {
-                Num = 1;
-                RoadBaseSeed.Add(1);
-            }
 
+        int32 Num = 1;
+
+        if (SpawnedObjectsCounter < MaxObjectsInRow)
+        {
             Num = FMath::RandRange(1, 2);
-
-            //Spawn occupied cell = increase counter
-            if (Num == 1)
-            {
-                RoadBaseSeed.Add(1);
-            }
-
-            if (Num == 2)
-            {
-                SpawnedObjectsCounter++;
-                RoadBaseSeed.Add(2);
-            }
         }
+
+        if (Num == 2)
+        {
+            SpawnedObjectsCounter++;
+        }
+
+        CellSeed.Add(Num);
     }
+
+    GeneratCells();
 }
 

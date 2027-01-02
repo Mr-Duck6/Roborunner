@@ -22,4 +22,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	USceneComponent* Root;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Drawed box sizes")
+	float XLocation;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Drawed box sizes")
+	float YLocation;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Drawed box sizes")
+	float ZLocation;
+
+protected:
+
+	virtual void BeginPlay() override;
+
+	FVector DrawBoxSize;
+
 };

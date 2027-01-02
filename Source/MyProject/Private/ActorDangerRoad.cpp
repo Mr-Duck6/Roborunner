@@ -18,47 +18,60 @@ void AActorDangerRoad::BeginPlay()
 {
     Super::BeginPlay();
 
-    GeneratCells();
-
     //Set parameters
     ChoiseRoadSpeed();
     RoadDirection = GetRandomDirection();
     CarsOnRoad = GetRandCarNums();
     GetCarsPosition();
 
+    FillSeedArray();
+
     //Spawn car
     for (int32 i = 0;i<CarsOnRoad;i++)
     {
         SpawnCar(i);
     }
-
-}
-
-void AActorDangerRoad::GeneratCells()
-{
-    FVector SpawnCellLocation = GetActorLocation() + FVector(0, StartSpawn, 0);
-
-    for (int i = 0; i < RoadLenght; i++)
-    {
-        FRotator SpawnRotation = FRotator::ZeroRotator;
-
-        AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[RoadBaseSeed[1]], SpawnCellLocation, SpawnRotation);
-
-        if (NewCell)
-        {
-            SpawnedCell.Add(NewCell);
-            //DrawDebugPoint(GetWorld(), SpawnLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
-
-            NewCell->CellID = i;
-
-        }
-        SpawnLocation += FVector(0, CellStep, 0);
-    }
 }
 
 void AActorDangerRoad::FillSeedArray()
 {
+    //Decide edge cells
+    for (int32 i = 0; i < RoadLenght; i++)
+    {
+        CellSeed.Add(0);
+    }
 
+    GeneratCells();
+}
+
+void AActorDangerRoad::GeneratCells()
+{
+    FVector SpawnRoadLocation = GetActorLocation() + FVector(0, YStartSpawnLocation, 0);
+
+    for (int32 i = 0; i < RoadLenght; i++)
+    {
+        FRotator SpawnRoadRotation = FRotator::ZeroRotator;
+
+        int32 CellType = CellSeed[i];
+
+        if (!AllCellToSpawn.IsValidIndex(CellType))
+        {
+            UE_LOG(BaseRoadLog, Error, TEXT("Invalid CellType: %d"), CellType);
+            continue;
+        }
+
+        AActorCell* NewCell = GetWorld()->SpawnActor<AActorCell>(AllCellToSpawn[CellType],
+            SpawnRoadLocation, SpawnRoadRotation);
+
+        if (NewCell)
+        {
+            SpawnedCell.Add(NewCell);
+
+            NewCell->CellID = i;
+
+        }
+        SpawnRoadLocation += FVector(0, CellStep, 0);
+    }
 }
 
 //Define road direction

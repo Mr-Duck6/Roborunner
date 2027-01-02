@@ -14,8 +14,8 @@ APawnPlayer::APawnPlayer()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	PlayerRoadLocation = 0;
-	PlayerCellLocation = 5;
+	PlayerRoadLocation = 1;
+	PlayerCellLocation = 10;
 
 	CoolDown = 0.25f;
 

@@ -32,10 +32,11 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
 	
 	AActorTurret* Turret;
-	UPROPERTY(EditAnywhere,BlueprintReadWrite)
+
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Turret BP")
 	TSubclassOf <AActorTurret> TurretBP;
 
 	void SpawnTurret();
-	void DeleteTurret();
+	void DeleteTurretInRoad();
 
 };
