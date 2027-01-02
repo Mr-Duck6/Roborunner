@@ -6,6 +6,8 @@
 #include "ActorBaseObject.h"
 #include "OccupiedCell.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(OccupiedCellLog, Log, All);
+
 UCLASS()
 class MYPROJECT_API AOccupiedCell : public AActorCell
 {

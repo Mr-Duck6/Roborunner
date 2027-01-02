@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "ActorBaseObject.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(BaseObjectLog, Log, All);
+
 class UStaticMeshComponent;
 class USceneComponent;
 

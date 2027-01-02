@@ -2,6 +2,8 @@
 #include "OccupiedCell.h"
 #include "Kismet/GameplayStatics.h"
 
+DEFINE_LOG_CATEGORY(OccupiedCellLog);
+
 AOccupiedCell::AOccupiedCell()
 {
 
@@ -12,16 +14,11 @@ void AOccupiedCell::BeginPlay()
 {
 	Super::BeginPlay();
 
+	UE_LOG(OccupiedCellLog, Display, TEXT("OccupiedCell was spawned"));
+
 	DrawDebugPoint(GetWorld(), CellCenterLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
 	CreateObject();
 
-}
-
-void AOccupiedCell::EndPlay(const EEndPlayReason::Type EndPlayReason)
-{
-	Super::EndPlay(EndPlayReason);
-
-	DeleteCellObjects();
 }
 
 int32 AOccupiedCell::ChoiceObjectToSpawn()
@@ -54,6 +51,8 @@ int32 AOccupiedCell::ChoiceObjectToSpawn()
 
 void AOccupiedCell::CreateObject()
 {
+	UE_LOG(OccupiedCellLog, Display, TEXT("OccupiedCell spawning object..."));
+
 	FVector SpawnLocation = CellCenterLocation;
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 
@@ -64,6 +63,13 @@ void AOccupiedCell::CreateObject()
 	{
 		SpawnedObject.Add(Object);
 	}
+}
+
+void AOccupiedCell::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+
+	DeleteCellObjects();
 }
 
 void AOccupiedCell::DeleteCellObjects()

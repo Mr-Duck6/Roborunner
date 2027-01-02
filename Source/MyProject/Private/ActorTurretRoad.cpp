@@ -16,7 +16,7 @@ void AActorTurretRoad::BeginPlay()
 
 	FillSeedArray();
 
-	UE_LOG(TurretRoadLog, Log, TEXT("Turret road was spawned, road ID = %i"), RoadID);
+	UE_LOG(TurretRoadLog, Log, TEXT("Turret road was spawned"));
 }
 
 void AActorTurretRoad::GeneratCells()
@@ -75,8 +75,8 @@ void AActorTurretRoad::FillSeedArray()
 
 void AActorTurretRoad::SpawnTurret()
 {
-	UE_LOG(TurretRoadLog, Display,
-		TEXT("Function SpawnTurret called"));
+	UE_LOG(TurretRoadLog, Display, TEXT("TurretRoad spawing turret..."));
+
 
 	if (!SpawnedCell.IsValidIndex(4))
 	{
@@ -100,7 +100,6 @@ void AActorTurretRoad::SpawnTurret()
 
 void AActorTurretRoad::DeleteTurretInRoad()
 {
-	UE_LOG(TurretRoadLog, Display, TEXT("Function DeleteTurret called"));
 	if (IsValid(Turret))
 	{
 		Turret->Destroy();

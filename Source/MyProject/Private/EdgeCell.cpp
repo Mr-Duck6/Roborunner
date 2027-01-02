@@ -5,6 +5,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "ActorSafeRoad.h"
 
+DEFINE_LOG_CATEGORY(EdgeCellLog);
+
 AEdgeCell::AEdgeCell()
 {
 	bOccupied = true;
@@ -15,6 +17,7 @@ void AEdgeCell::BeginPlay()
 {
 	Super::BeginPlay();
 
+	UE_LOG(EdgeCellLog, Display, TEXT("EdgeCell was spawned"));
 	SpawnObject();
 
 	DrawDebugPoint(GetWorld(), CellCenterLocation + FVector(0, 0, 15), 10.f, FColor::Red, true, -1);
@@ -23,6 +26,8 @@ void AEdgeCell::BeginPlay()
 
 void AEdgeCell::SpawnObject()
 {
+	UE_LOG(EdgeCellLog, Display, TEXT("EdgeCell spawning object..."));
+
 	FVector SpawnLocation = CellCenterLocation;
 	FRotator SpawnRotator = FRotator::ZeroRotator;
 

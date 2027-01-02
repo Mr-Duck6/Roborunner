@@ -6,6 +6,7 @@
 #include "ActorBaseObject.h"
 #include "EdgeCell.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(EdgeCellLog, Log, All);
 
 UCLASS()
 class MYPROJECT_API AEdgeCell : public AActorCell

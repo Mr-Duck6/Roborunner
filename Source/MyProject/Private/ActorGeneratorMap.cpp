@@ -20,6 +20,8 @@ AActorGeneratorMap::AActorGeneratorMap()
 
 	StartSpawnThreshold = 15;
 	NextTriggerLocation = StartSpawnThreshold;
+
+	FirtsRoadCounter = 0;
 }
 
 void AActorGeneratorMap::BeginPlay()
@@ -44,34 +46,7 @@ void AActorGeneratorMap::BeginPlay()
 	//Spawn first 30 roads
 	for (int32 i = 0; i < InitialQuantityRoad; i++)
 	{
-		if (i <= StartSafeZone) //Spawn safe zone 
-		{
-			UE_LOG(GeneratorMapLog, Display, TEXT("Spawn first road for safe zone"));
-			FRotator SpawnRotation = FRotator::ZeroRotator;
-
-			TSubclassOf<AActorBaseRoad> FoundRoad = nullptr;
-			if (TSubclassOf<AActorBaseRoad>* FoundRoadPtr = AllBPRoads.Find(TEXT("BaseRoad")))
-			{
-				FoundRoad = *FoundRoadPtr;
-			}
-
-			if (IsValid(FoundRoad))
-			{
-				AActorBaseRoad* NewRoad = GetWorld()->SpawnActor<AActorBaseRoad>(FoundRoad, SpawnRoadLocation, SpawnRotation);
-				if (NewRoad)
-				{
-					NewRoad->RoadID = NextRoadID;
-
-					SpawnedRoad.Add(NewRoad);
-					SpawnRoadLocation += StepToSpawn;
-					NewRoad->RoadID++;
-				}
-			}
-		}
-		else //Othe roads after first 5 road
-		{
-			SpawnRoad();
-		}
+		SpawnRoad();
 	}
 }
 
@@ -85,8 +60,6 @@ void AActorGeneratorMap::Tick(float DeltaTime)
 //Spawn one road
 void AActorGeneratorMap::SpawnRoad()
 {
-	UE_LOG(GeneratorMapLog, Display, TEXT("Function SpawnRoad called"));
-
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 
 	ChoiceRoadToSpawn();
@@ -135,6 +108,20 @@ void AActorGeneratorMap::DeleteRoad()
 FName AActorGeneratorMap::ChoiceRoadToSpawn()
 {
 	UE_LOG(GeneratorMapLog, Display, TEXT("Function ChoiceRoadToSpawn called"));
+
+	if (FirtsRoadCounter <= StartSafeZone) //Spawn safe zone 
+	{
+		UE_LOG(GeneratorMapLog, Display, TEXT("Spawn first road for safe zone"));
+
+		TSubclassOf<AActorBaseRoad> FoundRoad = nullptr;
+		if (TSubclassOf<AActorBaseRoad>* FoundRoadPtr = AllBPRoads.Find(TEXT("BaseRoad")))
+		{
+			FoundRoad = *FoundRoadPtr;
+			ChoicedRoadName = "BaseRoad";
+			FirtsRoadCounter++;
+			return ChoicedRoadName;
+		}
+	}
 
 	//Chance sum
 	int32 ChanceSum = 0;

@@ -18,9 +18,8 @@ void AActorSafeRoad::BeginPlay()
 {
 	Super::BeginPlay();
 
-    UE_LOG(SafeRoadLog, Log, TEXT("Safe road was spawned, road ID = %i"), RoadID);
+    UE_LOG(SafeRoadLog, Log, TEXT("Safe road was spawned"));
 
-    
     FillSeedArray();
 }
 

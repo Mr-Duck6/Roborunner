@@ -77,4 +77,6 @@ private:
 	UPROPERTY()
 	TObjectPtr<APawnPlayer> Player;
 
+	int32 FirtsRoadCounter;
+
 };

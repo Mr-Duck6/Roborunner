@@ -5,6 +5,8 @@
 #include "GameFramework/Actor.h"
 #include "ActorCell.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(BaseCellLog, Log, All);
+
 class AAcotrBaseRoad;
 
 UCLASS()
