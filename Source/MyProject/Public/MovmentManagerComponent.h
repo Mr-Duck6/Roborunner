@@ -1,0 +1,27 @@
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "MovmentManagerComponent.generated.h"
+
+
+UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+class MYPROJECT_API UMovmentManagerComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:	
+
+	UMovmentManagerComponent();
+
+protected:
+
+	virtual void BeginPlay() override;
+
+public:	
+
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+		
+};
